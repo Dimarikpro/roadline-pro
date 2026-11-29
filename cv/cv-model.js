@@ -33,7 +33,7 @@
   const CV_MODES = new Set(["short", "detailed"]);
   const CV_SECTIONS = new Set(["qualifications", "experience", "languages", "preferences", "history", "contact"]);
   const CV_DEFAULT_SECTIONS = {
-    short:["qualifications", "experience", "languages"],
+    short:["qualifications", "experience", "languages", "contact"],
     detailed:["qualifications", "experience", "languages", "preferences", "history", "contact"]
   };
   const CONTACT_TYPES = new Set(["", "phone", "email", "messenger"]);

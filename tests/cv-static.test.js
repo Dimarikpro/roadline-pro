@@ -94,6 +94,7 @@ test("targeted CV exposes short and detailed modes with independent disclosure c
   for(const section of ["qualifications","experience","languages","preferences","history","contact"]){
     assert.match(html,new RegExp(`name="cvSection" value="${section}"`));
   }
+  assert.match(html,/name="cvSection" value="contact" checked/);
   assert.match(appSource,/updateAddressedCVSettings\(state\.profile,event\.target\.value,\{\}\)/);
   assert.match(appSource,/syncCvControls\(event\.target\.value\)/);
   assert.match(appSource,/model\.validateAddressedCV\(state\.profile,\{mode:selectedCvMode\(\)\}\)/);

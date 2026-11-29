@@ -236,15 +236,25 @@ test("share decoder sanitizes injected fields and reads legacy links without con
   assert.equal(JSON.stringify(legacyDecoded.publicProfile).includes("+48 999"), false);
 });
 
-test("contact is optional in a short CV and required only when its section is selected", ()=>{
+test("short CV includes supplied contact by default and lets the driver disable it", ()=>{
   let profile = completeProfile();
   assert.equal(model.validateDraft(profile).valid, true);
   assert.equal(model.validateAddressedCV(profile).valid, false);
   profile.privateIdentity.cvName = "Alex Driver";
-  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid, true);
+  assert.ok(model.getAddressedCVSettings(profile,"short").sections.includes("contact"));
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid, false);
   assert.equal(model.validateAddressedCV(profile,{mode:"detailed"}).valid, false);
   profile.privateIdentity.contact = {type:"email",value:"alex@example.com",bestTime:""};
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid, true);
   assert.equal(model.validateAddressedCV(profile,{mode:"detailed"}).valid, true);
+
+  const shortSectionsWithoutContact = model.getAddressedCVSettings(profile,"short").sections
+    .filter(section => section !== "contact");
+  profile = model.updateAddressedCVSettings(profile,"short",{sections:shortSectionsWithoutContact});
+  profile.privateIdentity.contact = {type:"",value:"",bestTime:""};
+
+  assert.equal(model.getAddressedCVSettings(profile,"short").sections.includes("contact"),false);
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid,true);
 });
 
 test("short and detailed CV settings switch independently without changing profile facts", ()=>{
