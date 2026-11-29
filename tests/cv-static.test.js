@@ -87,6 +87,18 @@ test("public preview has independent RU, PL, EN and UA language controls in edit
   assert.match(appSource, /if\(LOCALES\.includes\(requestedLocale\)\) safe\.searchParams\.set\(PUBLIC_LANG_PARAM, requestedLocale\)/);
 });
 
+test("targeted CV exposes short and detailed modes with independent disclosure controls", ()=>{
+  for(const mode of ["short","detailed"]){
+    assert.match(html,new RegExp(`name="cvMode" value="${mode}"`));
+  }
+  for(const section of ["qualifications","experience","languages","preferences","history","contact"]){
+    assert.match(html,new RegExp(`name="cvSection" value="${section}"`));
+  }
+  assert.match(appSource,/updateAddressedCVSettings\(state\.profile,event\.target\.value,\{\}\)/);
+  assert.match(appSource,/syncCvControls\(event\.target\.value\)/);
+  assert.match(appSource,/model\.validateAddressedCV\(state\.profile,\{mode:selectedCvMode\(\)\}\)/);
+});
+
 test("rendering code avoids executable HTML sinks", ()=>{
   for(const sink of [/\.innerHTML\s*=/, /insertAdjacentHTML\s*\(/, /document\.write\s*\(/, /\beval\s*\(/, /new Function\s*\(/]){
     assert.doesNotMatch(appSource, sink);
@@ -99,6 +111,9 @@ test("print stylesheet hides export controls and the public profile", ()=>{
     assert.ok(printBlock.includes(selector), `print CSS hides ${selector}`);
   }
   assert.match(printBlock, /#cvDocument\s*\{[^}]*display:block\s*!important/s);
+  assert.match(printBlock, /#cvDocument\.short \.document-sections/);
+  assert.match(printBlock, /#cvDocument\.detailed \.document-sections\s*\{[^}]*display:block/s);
+  assert.match(printBlock, /#cvDocument\.detailed \.document-section:not\(\.full\)/);
 });
 
 test("step navigation permits optional fields while exports keep separate validation gates", ()=>{
@@ -107,4 +122,5 @@ test("step navigation permits optional fields while exports keep separate valida
   assert.match(appSource, /copyPreviewLinkBtn[\s\S]{0,300}ensureDraft\(\)/);
   assert.match(appSource, /copyCvBtn[\s\S]{0,300}validateAddressedCV/);
   assert.match(appSource, /printCvBtn[\s\S]{0,300}validateAddressedCV/);
+  assert.match(appSource, /copyCvBtn[\s\S]{0,700}cvRecipientLine[\s\S]{0,400}cvDate/);
 });

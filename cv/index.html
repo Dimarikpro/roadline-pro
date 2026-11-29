@@ -171,6 +171,17 @@
 
           <div class="output-panel" id="cvPanel" role="tabpanel" aria-labelledby="cvTab" hidden>
             <div class="cv-controls">
+              <fieldset class="cv-mode-picker">
+                <legend data-i18n="cvVariant">Вариант CV</legend>
+                <label>
+                  <input type="radio" name="cvMode" value="short" checked>
+                  <span><strong data-i18n="shortCv">Краткое CV</strong><small data-i18n="shortCvCopy">Компактно для быстрого отклика, обычно одна страница A4.</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="cvMode" value="detailed">
+                  <span><strong data-i18n="detailedCv">Подробное CV</strong><small data-i18n="detailedCvCopy">Все выбранные и заполненные профессиональные сведения.</small></span>
+                </label>
+              </fieldset>
               <div class="field">
                 <label for="cvLanguage" data-i18n="cvLanguage">Язык CV</label>
                 <select id="cvLanguage">
@@ -191,6 +202,7 @@
                 <label><input type="checkbox" name="cvSection" value="languages" checked> <span data-i18n="languages">Языки</span></label>
                 <label><input type="checkbox" name="cvSection" value="preferences" checked> <span data-i18n="preferences">Условия</span></label>
                 <label><input type="checkbox" name="cvSection" value="history"> <span data-i18n="history">История работы</span></label>
+                <label><input type="checkbox" name="cvSection" value="contact"> <span data-i18n="includeContact">Контакт</span></label>
               </fieldset>
             </div>
             <div class="export-summary" id="exportSummary" role="status"></div>
