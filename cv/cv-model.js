@@ -30,7 +30,12 @@
   const ADR_SPECIALISATIONS = new Set(["base", "tank", "class_1", "class_7"]);
   const CPC_TYPES = new Set(["", "eu_code_95", "uk_national", "uk_international", "other", "unknown"]);
   const TRAINING_CODES = new Set(["adr", "equipment", "routes"]);
-  const CV_SECTIONS = new Set(["qualifications", "experience", "languages", "preferences", "history"]);
+  const CV_MODES = new Set(["short", "detailed"]);
+  const CV_SECTIONS = new Set(["qualifications", "experience", "languages", "preferences", "history", "contact"]);
+  const CV_DEFAULT_SECTIONS = {
+    short:["qualifications", "experience", "languages", "contact"],
+    detailed:["qualifications", "experience", "languages", "preferences", "history", "contact"]
+  };
   const CONTACT_TYPES = new Set(["", "phone", "email", "messenger"]);
 
   function localDateString(date){
@@ -97,6 +102,14 @@
     return { type, status:"", issuingCountry:"", validUntil:"", scope:"", selfDeclared:true };
   }
 
+  function createCVSettings(locale, mode){
+    return {
+      locale,
+      sections:[...CV_DEFAULT_SECTIONS[mode]],
+      recipient:""
+    };
+  }
+
   function createEmptyProfile(locale = "en", now){
     const safeLocale = LOCALES.has(locale) ? locale : "en";
     return {
@@ -136,10 +149,10 @@
         cvName:"",
         contact:{ type:"", value:"", bestTime:"" }
       },
-      cvVariant: {
-        locale:safeLocale,
-        sections:["qualifications", "experience", "languages", "preferences"],
-        recipient:""
+      cvVariants: {
+        active:"short",
+        short:createCVSettings(safeLocale, "short"),
+        detailed:createCVSettings(safeLocale, "detailed")
       },
       migration:null
     };
@@ -259,13 +272,32 @@
       }
     };
 
-    const cvVariant = value.cvVariant && typeof value.cvVariant === "object" ? value.cvVariant : {};
-    profile.cvVariant = {
-      locale:LOCALES.has(cvVariant.locale) ? cvVariant.locale : locale,
-      sections:uniqueEnums(cvVariant.sections, CV_SECTIONS, 5),
-      recipient:cleanString(cvVariant.recipient, 100)
-    };
-    if(!profile.cvVariant.sections.length) profile.cvVariant.sections = ["qualifications", "experience", "languages", "preferences"];
+    function sanitizeCVSettings(rawSettings, mode){
+      const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+      return {
+        locale:LOCALES.has(settings.locale) ? settings.locale : locale,
+        sections:Array.isArray(settings.sections)
+          ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
+          : [...CV_DEFAULT_SECTIONS[mode]],
+        recipient:cleanString(settings.recipient, 100)
+      };
+    }
+    const cvVariants = value.cvVariants && typeof value.cvVariants === "object" ? value.cvVariants : null;
+    if(cvVariants){
+      profile.cvVariants = {
+        active:CV_MODES.has(cvVariants.active) ? cvVariants.active : "short",
+        short:sanitizeCVSettings(cvVariants.short, "short"),
+        detailed:sanitizeCVSettings(cvVariants.detailed, "detailed")
+      };
+    }else if(value.cvVariant && typeof value.cvVariant === "object"){
+      const legacySettings = sanitizeCVSettings(value.cvVariant, "detailed");
+      if(!legacySettings.sections.includes("contact")) legacySettings.sections.push("contact");
+      profile.cvVariants = {
+        active:"detailed",
+        short:createCVSettings(legacySettings.locale, "short"),
+        detailed:legacySettings
+      };
+    }
     const migration = value.migration && typeof value.migration === "object" ? value.migration : null;
     if(migration && migration.source === "roadline_cv_answers_v1"){
       const legacy = migration.legacyAnswers && typeof migration.legacyAnswers === "object" ? migration.legacyAnswers : {};
@@ -565,15 +597,49 @@
     return { valid:errors.length === 0, errors };
   }
 
-  function validateAddressedCV(rawProfile){
+  function getAddressedCVSettings(rawProfile, mode){
+    const profile = sanitizeProfile(rawProfile);
+    const safeMode = CV_MODES.has(mode) ? mode : profile.cvVariants.active;
+    return {
+      mode:safeMode,
+      locale:profile.cvVariants[safeMode].locale,
+      sections:[...profile.cvVariants[safeMode].sections],
+      recipient:profile.cvVariants[safeMode].recipient
+    };
+  }
+
+  function updateAddressedCVSettings(rawProfile, mode, rawSettings){
+    const profile = sanitizeProfile(rawProfile);
+    const safeMode = CV_MODES.has(mode) ? mode : profile.cvVariants.active;
+    const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+    profile.cvVariants.active = safeMode;
+    profile.cvVariants[safeMode] = {
+      locale:LOCALES.has(settings.locale) ? settings.locale : profile.cvVariants[safeMode].locale,
+      sections:Array.isArray(settings.sections)
+        ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
+        : [...profile.cvVariants[safeMode].sections],
+      recipient:settings.recipient === undefined
+        ? profile.cvVariants[safeMode].recipient
+        : cleanString(settings.recipient, 100)
+    };
+    return sanitizeProfile(profile);
+  }
+
+  function validateAddressedCV(rawProfile, options = {}){
     const profile = sanitizeProfile(rawProfile);
     const result = validateProfessionalProfile(profile);
     const errors = [...result.errors];
     if(profile.privateIdentity.cvName.length < 2) errors.push("cv_name");
     const contact = profile.privateIdentity.contact;
-    if(!contact.type || !contact.value) errors.push("contact");
-    if(contact.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.value)) errors.push("contact_email");
-    if(contact.type === "phone" && contact.value.replace(/\D/g, "").length < 6) errors.push("contact_phone");
+    const settings = getAddressedCVSettings(profile, options.mode);
+    const requireContact = options.requireContact === undefined
+      ? settings.sections.includes("contact")
+      : options.requireContact === true;
+    if(requireContact){
+      if(!contact.type || !contact.value) errors.push("contact");
+      if(contact.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.value)) errors.push("contact_email");
+      if(contact.type === "phone" && contact.value.replace(/\D/g, "").length < 6) errors.push("contact_phone");
+    }
     return { valid:errors.length === 0, errors:[...new Set(errors)] };
   }
 
@@ -610,6 +676,7 @@
     SCHEMA_VERSION,
     PROFESSION_CODE,
     SHARE_VERSION,
+    CV_DEFAULT_SECTIONS,
     createEmptyProfile,
     sanitizeProfile,
     migrateLegacyAnswers,
@@ -620,6 +687,8 @@
     decodeSharedProfile,
     effectiveQualificationStatus,
     localDateString,
+    getAddressedCVSettings,
+    updateAddressedCVSettings,
     validateDraft,
     validateProfessionalProfile,
     validateAddressedCV,

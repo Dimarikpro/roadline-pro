@@ -120,14 +120,14 @@ test("public allowlist excludes private identity and employment history", ()=>{
 });
 
 test("UI and targeted-CV locale changes leave public facts and private visibility unchanged", ()=>{
-  const profile = completeProfile();
+  let profile = completeProfile();
   profile.privateIdentity = {cvName:"Private Name",contact:{type:"phone",value:"+48 600 123 456",bestTime:"18:00"}};
   profile.locale = "ru";
-  profile.cvVariant.locale = "pl";
+  profile = model.updateAddressedCVSettings(profile,"short",{locale:"pl"});
   const before = model.buildPublicProfile(profile, {today:"2026-11-26"});
 
   profile.locale = "uk";
-  profile.cvVariant.locale = "en";
+  profile = model.updateAddressedCVSettings(profile,"detailed",{locale:"en"});
   const after = model.buildPublicProfile(profile, {today:"2026-11-26"});
 
   assert.deepEqual(after, before);
@@ -236,13 +236,77 @@ test("share decoder sanitizes injected fields and reads legacy links without con
   assert.equal(JSON.stringify(legacyDecoded.publicProfile).includes("+48 999"), false);
 });
 
-test("draft and public preview do not require contact, targeted CV does", ()=>{
-  const profile = completeProfile();
+test("short CV includes supplied contact by default and lets the driver disable it", ()=>{
+  let profile = completeProfile();
   assert.equal(model.validateDraft(profile).valid, true);
   assert.equal(model.validateAddressedCV(profile).valid, false);
   profile.privateIdentity.cvName = "Alex Driver";
+  assert.ok(model.getAddressedCVSettings(profile,"short").sections.includes("contact"));
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid, false);
+  assert.equal(model.validateAddressedCV(profile,{mode:"detailed"}).valid, false);
   profile.privateIdentity.contact = {type:"email",value:"alex@example.com",bestTime:""};
-  assert.equal(model.validateAddressedCV(profile).valid, true);
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid, true);
+  assert.equal(model.validateAddressedCV(profile,{mode:"detailed"}).valid, true);
+
+  const shortSectionsWithoutContact = model.getAddressedCVSettings(profile,"short").sections
+    .filter(section => section !== "contact");
+  profile = model.updateAddressedCVSettings(profile,"short",{sections:shortSectionsWithoutContact});
+  profile.privateIdentity.contact = {type:"",value:"",bestTime:""};
+
+  assert.equal(model.getAddressedCVSettings(profile,"short").sections.includes("contact"),false);
+  assert.equal(model.validateAddressedCV(profile,{mode:"short"}).valid,true);
+});
+
+test("short and detailed CV settings switch independently without changing profile facts", ()=>{
+  let profile = completeProfile();
+  profile.privateIdentity = {cvName:"Alex Driver",contact:{type:"phone",value:"+48 600 123 456",bestTime:"18:00"}};
+  profile.experience.employmentHistory = [{employer:"Roadline",role:"Driver",startMonth:"2024-01",endMonth:"",summary:"Tanker routes"}];
+  const factsBefore = JSON.stringify({
+    qualifications:profile.qualifications,
+    experience:profile.experience,
+    workingLanguages:profile.workingLanguages,
+    preferences:profile.preferences,
+    privateIdentity:profile.privateIdentity
+  });
+
+  profile = model.updateAddressedCVSettings(profile,"short",{
+    locale:"pl",
+    recipient:"Short recipient",
+    sections:["qualifications","experience","contact"]
+  });
+  profile = model.updateAddressedCVSettings(profile,"detailed",{
+    locale:"uk",
+    recipient:"Detailed recipient",
+    sections:["qualifications","experience","languages","preferences","history"]
+  });
+
+  assert.deepEqual(model.getAddressedCVSettings(profile,"short"),{
+    mode:"short",locale:"pl",recipient:"Short recipient",sections:["qualifications","experience","contact"]
+  });
+  assert.deepEqual(model.getAddressedCVSettings(profile,"detailed"),{
+    mode:"detailed",locale:"uk",recipient:"Detailed recipient",sections:["qualifications","experience","languages","preferences","history"]
+  });
+  assert.equal(profile.cvVariants.active,"detailed");
+  assert.equal(JSON.stringify({
+    qualifications:profile.qualifications,
+    experience:profile.experience,
+    workingLanguages:profile.workingLanguages,
+    preferences:profile.preferences,
+    privateIdentity:profile.privateIdentity
+  }),factsBefore);
+});
+
+test("legacy single CV settings migrate to detailed mode without losing disclosure choices", ()=>{
+  const legacyProfile = completeProfile();
+  delete legacyProfile.cvVariants;
+  legacyProfile.cvVariant = {locale:"pl",recipient:"Legacy company",sections:["qualifications","history"]};
+  const migrated = model.sanitizeProfile(legacyProfile);
+
+  assert.equal(migrated.cvVariants.active,"detailed");
+  assert.deepEqual(migrated.cvVariants.detailed,{
+    locale:"pl",recipient:"Legacy company",sections:["qualifications","history","contact"]
+  });
+  assert.deepEqual(migrated.cvVariants.short.sections,model.CV_DEFAULT_SECTIONS.short);
 });
 
 test("minimal professional card needs only a C+E answer while targeted CV keeps full requirements", ()=>{
@@ -263,7 +327,7 @@ test("minimal professional card needs only a C+E answer while targeted CV keeps 
 });
 
 test("encoded public links contain only the public allowlist and no private source values", ()=>{
-  const profile = completeProfile();
+  let profile = completeProfile();
   profile.publicIdentity.displayName = "";
   profile.privateIdentity = {cvName:"Private Name",contact:{type:"email",value:"private@example.com",bestTime:"after 18:00"}};
   profile.experience.employmentHistory = [{employer:"Secret Employer",role:"Driver",startMonth:"2024-01",endMonth:"2025-02",summary:"Private summary"}];
@@ -271,10 +335,12 @@ test("encoded public links contain only the public allowlist and no private sour
   profile.qualifications.ce.validUntil = "2030-01-02";
   profile.qualifications.ce.documentNumber = "CE-SECRET";
   profile.migration = {source:"roadline_cv_answers_v1",legacyAnswers:{statusEU:"visa",documents:["adr"]}};
+  profile = model.updateAddressedCVSettings(profile,"short",{recipient:"Private short recipient",sections:["contact"]});
+  profile = model.updateAddressedCVSettings(profile,"detailed",{recipient:"Private detailed recipient",sections:["history","contact"]});
 
   const encoded = model.encodePublicProfile(model.buildPublicProfile(profile));
   const decodedText = Buffer.from(encoded, "base64url").toString("utf8");
-  for(const forbidden of ["Private Name", "private@example.com", "after 18:00", "Secret Employer", "Private summary", "2030-01-02", "CE-SECRET", "statusEU", "visa"]){
+  for(const forbidden of ["Private Name", "private@example.com", "after 18:00", "Secret Employer", "Private summary", "Private short recipient", "Private detailed recipient", "2030-01-02", "CE-SECRET", "statusEU", "visa"]){
     assert.equal(decodedText.includes(forbidden), false, `public payload leaked ${forbidden}`);
   }
   const decoded = model.decodeSharedProfile(encoded);
