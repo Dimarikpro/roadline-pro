@@ -119,6 +119,23 @@ test("public allowlist excludes private identity and employment history", ()=>{
   assert.deepEqual(publicProfile.experience.cargo, [{code:"food_liquid",level:"assisted"}]);
 });
 
+test("UI and targeted-CV locale changes leave public facts and private visibility unchanged", ()=>{
+  const profile = completeProfile();
+  profile.privateIdentity = {cvName:"Private Name",contact:{type:"phone",value:"+48 600 123 456",bestTime:"18:00"}};
+  profile.locale = "ru";
+  profile.cvVariant.locale = "pl";
+  const before = model.buildPublicProfile(profile, {today:"2026-11-26"});
+
+  profile.locale = "uk";
+  profile.cvVariant.locale = "en";
+  const after = model.buildPublicProfile(profile, {today:"2026-11-26"});
+
+  assert.deepEqual(after, before);
+  const serialized = JSON.stringify(after);
+  assert.equal(serialized.includes("Private Name"), false);
+  assert.equal(serialized.includes("+48 600"), false);
+});
+
 test("contact-like public display names fail closed", ()=>{
   const profile = completeProfile();
   profile.publicIdentity.displayName = "Call +48 600 123 456";

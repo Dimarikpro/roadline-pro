@@ -59,7 +59,18 @@
           <h1 id="sharedTitle">Driver C+E</h1>
           <p data-i18n="sharedNotice">Это профессиональная карточка без контактов. Она доступна только для чтения и не является проверенной квалификацией.</p>
         </div>
-        <button class="button ghost" id="buildOwnBtn" type="button" data-i18n="buildOwn">Создать свой профиль</button>
+        <div class="shared-actions">
+          <div class="field preview-language-field">
+            <label for="sharedPublicLanguage" data-i18n="publicPreviewLanguage">Язык preview</label>
+            <select id="sharedPublicLanguage">
+              <option value="ru">RU</option>
+              <option value="pl">PL</option>
+              <option value="en">EN</option>
+              <option value="uk">UA</option>
+            </select>
+          </div>
+          <button class="button ghost" id="buildOwnBtn" type="button" data-i18n="buildOwn">Создать свой профиль</button>
+        </div>
       </div>
       <article class="profile-document" id="sharedDocument">
         <div class="document-heading">
@@ -67,7 +78,7 @@
             <span class="document-kicker">Roadline CV 2.0</span>
             <h2 id="sharedDocumentTitle">Driver C+E</h2>
           </div>
-          <span class="status-badge" data-i18n="selfDeclared">Заявлено водителем</span>
+          <span class="status-badge" id="sharedSelfDeclared">Заявлено водителем</span>
         </div>
         <div id="sharedGrid" class="document-sections"></div>
       </article>
@@ -129,9 +140,20 @@
                 <strong data-i18n="publicContains">В preview входят</strong>
                 <p data-i18n="publicContainsCopy">Псевдоним, профессиональные статусы, опыт, языки, регион и общие условия. Без имени, контакта, работодателей и точных дат.</p>
               </div>
-              <div class="toolbar-actions">
-                <button class="button ghost" id="copyPublicTextBtn" type="button" data-i18n="copyText">Копировать текст</button>
-                <button class="button primary" id="copyPreviewLinkBtn" type="button" data-i18n="copyPreviewLink">Копировать preview-ссылку</button>
+              <div class="preview-actions">
+                <div class="field preview-language-field">
+                  <label for="publicLanguage" data-i18n="publicPreviewLanguage">Язык preview</label>
+                  <select id="publicLanguage">
+                    <option value="ru">RU</option>
+                    <option value="pl">PL</option>
+                    <option value="en">EN</option>
+                    <option value="uk">UA</option>
+                  </select>
+                </div>
+                <div class="toolbar-actions">
+                  <button class="button ghost" id="copyPublicTextBtn" type="button" data-i18n="copyText">Копировать текст</button>
+                  <button class="button primary" id="copyPreviewLinkBtn" type="button" data-i18n="copyPreviewLink">Копировать preview-ссылку</button>
+                </div>
               </div>
             </div>
             <p class="link-warning" data-i18n="linkWarning">Ссылка кодирует разрешённые поля, но не является шифрованием и не может быть отозвана. Не публикуйте её, если не хотите раскрывать карточку.</p>
@@ -141,7 +163,7 @@
                   <span class="document-kicker">Roadline CV 2.0</span>
                   <h3 id="publicDocumentTitle">Driver C+E</h3>
                 </div>
-                <span class="status-badge" data-i18n="selfDeclared">Заявлено водителем</span>
+                <span class="status-badge" id="publicSelfDeclared">Заявлено водителем</span>
               </div>
               <div id="publicGrid" class="document-sections"></div>
             </article>
