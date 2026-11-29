@@ -7,8 +7,10 @@
   const PROFILE_KEY = "roadline_cv_profile_v2";
   const LEGACY_KEY = "roadline_cv_answers_v1";
   const LANG_KEY = "roadline_lang";
+  const PUBLIC_LANG_KEY = "roadline_public_preview_lang";
   const STEP_KEY = "roadline_cv_step_v2";
   const SHARE_PARAM = "profile";
+  const PUBLIC_LANG_PARAM = "lang";
   const STEP_COUNT = 6;
   const LOCALES = ["ru", "uk", "en", "pl"];
 
@@ -22,7 +24,7 @@
       back:"Назад", next:"Далее", viewResults:"К результатам", twoOutputs:"ДВА РЕЗУЛЬТАТА", outputsTitle:"Один источник фактов — разные уровни доступа",
       outputsCopy:"Публичный preview исключает контакты по схеме. Адресное CV создаётся только после вашего выбора.", deleteDraft:"Удалить черновик",
       publicProfile:"Публичный preview", privateCv:"Адресное CV", publicContains:"В preview входят", publicContainsCopy:"Псевдоним, профессиональные статусы, опыт, языки, регион и общие условия. Без имени, контакта, работодателей и точных дат.",
-      copyText:"Копировать текст", copyPreviewLink:"Копировать preview-ссылку", linkWarning:"Ссылка кодирует разрешённые поля, но не является шифрованием и не может быть отозвана. Не публикуйте её, если не хотите раскрывать карточку.",
+      copyText:"Копировать текст", copyPreviewLink:"Копировать preview-ссылку", publicPreviewLanguage:"Язык preview", linkWarning:"Ссылка кодирует разрешённые поля, но не является шифрованием и не может быть отозвана. Не публикуйте её, если не хотите раскрывать карточку.",
       cvLanguage:"Язык CV", recipient:"Получатель (необязательно)", recipientPlaceholder:"Название компании или вакансии", sections:"Разделы CV", qualifications:"Квалификации", experience:"Опыт", languages:"Языки", preferences:"Условия", history:"История работы",
       copyCv:"Копировать CV", printCv:"Печать / сохранить PDF", footerCopy:"Локальный профессиональный профиль. Без загрузки документов.", saved:"Сохранено локально", migrated:"Старый черновик перенесён в CV 2.0", step:"Шаг", of:"из",
       completeStep:"Ответьте на отмеченные вопросы. «Не знаю» — допустимый ответ.", draftIncomplete:"Сначала заполните профессиональную часть профиля.", cvIncomplete:"Для адресного CV укажите имя и один корректный канал связи.", copied:"Скопировано", copyFailed:"Не удалось скопировать", deleteConfirm:"Удалить локальные данные CV 2.0 и старый черновик с этого устройства?", deleted:"Черновик удалён", previewReady:"Preview готов: контакты и работодатели исключены.",
@@ -43,7 +45,7 @@
     uk:{
       language:"Мова", eyebrow:"ROADLINE CV 2.0", heroTitle:"Професійний профіль водія C+E", heroCopy:"Кваліфікації, реальний досвід та умови роботи — окремо й без зайвих даних.", start:"Створити профіль", seeOutputs:"Як виглядає результат",
       localFirst:"Чернетка залишається в цьому браузері", localFirstCopy:"Контакт не потрібен для збереження. У публічний preview він не потрапить.", publicPreview:"ПУБЛІЧНИЙ PREVIEW", sharedNotice:"Це професійна картка без контактів. Вона доступна лише для читання й не є перевіреною кваліфікацією.", buildOwn:"Створити свій профіль", selfDeclared:"Заявлено водієм", profileProgress:"ПРОФІЛЬ", draftTitle:"Автозбереження", draftCopy:"Дані зберігаються локально. На спільному телефоні видаліть чернетку після експорту.",
-      back:"Назад", next:"Далі", viewResults:"До результатів", twoOutputs:"ДВА РЕЗУЛЬТАТИ", outputsTitle:"Одне джерело фактів — різні рівні доступу", outputsCopy:"Публічний preview виключає контакти за схемою. Адресне CV створюється лише після вашого вибору.", deleteDraft:"Видалити чернетку", publicProfile:"Публічний preview", privateCv:"Адресне CV", publicContains:"У preview входять", publicContainsCopy:"Псевдонім, професійні статуси, досвід, мови, регіон і загальні умови. Без імені, контакту, роботодавців і точних дат.", copyText:"Копіювати текст", copyPreviewLink:"Копіювати preview-посилання", linkWarning:"Посилання кодує дозволені поля, але не є шифруванням і не може бути відкликане. Не публікуйте його, якщо не хочете розкривати картку.",
+      back:"Назад", next:"Далі", viewResults:"До результатів", twoOutputs:"ДВА РЕЗУЛЬТАТИ", outputsTitle:"Одне джерело фактів — різні рівні доступу", outputsCopy:"Публічний preview виключає контакти за схемою. Адресне CV створюється лише після вашого вибору.", deleteDraft:"Видалити чернетку", publicProfile:"Публічний preview", privateCv:"Адресне CV", publicContains:"У preview входять", publicContainsCopy:"Псевдонім, професійні статуси, досвід, мови, регіон і загальні умови. Без імені, контакту, роботодавців і точних дат.", copyText:"Копіювати текст", copyPreviewLink:"Копіювати preview-посилання", publicPreviewLanguage:"Мова preview", linkWarning:"Посилання кодує дозволені поля, але не є шифруванням і не може бути відкликане. Не публікуйте його, якщо не хочете розкривати картку.",
       cvLanguage:"Мова CV", recipient:"Одержувач (необов’язково)", recipientPlaceholder:"Назва компанії або вакансії", sections:"Розділи CV", qualifications:"Кваліфікації", experience:"Досвід", languages:"Мови", preferences:"Умови", history:"Історія роботи", copyCv:"Копіювати CV", printCv:"Друк / зберегти PDF", footerCopy:"Локальний професійний профіль. Без завантаження документів.", saved:"Збережено локально", migrated:"Стару чернетку перенесено до CV 2.0", step:"Крок", of:"з", completeStep:"Дайте відповіді на позначені питання. «Не знаю» — допустима відповідь.", draftIncomplete:"Спочатку заповніть професійну частину профілю.", cvIncomplete:"Для адресного CV вкажіть ім’я та один коректний канал зв’язку.", copied:"Скопійовано", copyFailed:"Не вдалося скопіювати", deleteConfirm:"Видалити локальні дані CV 2.0 і стару чернетку з цього пристрою?", deleted:"Чернетку видалено", previewReady:"Preview готовий: контакти та роботодавці виключені.",
       profession:"Професійний напрям", professionValue:"Водій вантажного автомобіля C+E", status:"Статус", country:"Країна видачі", validUntil:"Дійсний до", optionalDetails:"Необов’язкові деталі документа", cpcType:"Тип кваліфікації", adrSpecialisations:"Спеціалізації ADR", noUpload:"Номери й файли документів не запитуються.", ceStatus:"Категорія C+E", cpcStatus:"Професійна кваліфікація / Code 95 / CPC", tachoStatus:"Картка цифрового тахографа", adrStatus:"ADR (якщо застосовно)",
       ceExperience:"Фактичний досвід водіння C+E", ceExperienceHelp:"Вкажіть практику, а не дату отримання прав.", equipmentAnswer:"Чи є досвід із конкретним обладнанням?", equipment:"Обладнання", equipmentHelp:"Цистерна не означає ADR; морський контейнер, BDF і hook-lift розділені.", cargo:"Типи вантажу", cargoHelp:"Вантаж зберігається окремо від обладнання та кваліфікацій.", cargoRow:"Вантажі", experienceLevel:"Рівень самостійності", noneEquipment:"Немає практичного досвіду", selectEquipment:"Вибрати обладнання", optionalHistory:"Історія роботи — необов’язково", optionalHistoryCopy:"Для розширеного адресного CV. Роботодавці ніколи не потрапляють у public preview.", addJob:"Додати місце роботи", employer:"Організація", role:"Роль", startMonth:"Початок", endMonth:"Завершення", taskSummary:"Обладнання та завдання", remove:"Видалити", training:"Готовність навчатися", trainingCopy:"Показується, коли кваліфікація або практика потребують уточнення.",
@@ -54,7 +56,7 @@
     },
     en:{
       language:"Language", eyebrow:"ROADLINE CV 2.0", heroTitle:"Professional C+E driver profile", heroCopy:"Qualifications, actual experience and work preferences — kept separate and free of unnecessary data.", start:"Build profile", seeOutputs:"See the outputs", localFirst:"Your draft stays in this browser", localFirstCopy:"A contact is not required to save. It is never included in the public preview.", publicPreview:"PUBLIC PREVIEW", sharedNotice:"This is a read-only professional card without contact details. It is not a verified qualification.", buildOwn:"Build my profile", selfDeclared:"Self-declared", profileProgress:"PROFILE", draftTitle:"Autosave", draftCopy:"Data is stored locally. On a shared phone, delete the draft after exporting.",
-      back:"Back", next:"Next", viewResults:"View results", twoOutputs:"TWO OUTPUTS", outputsTitle:"One source of facts — different access levels", outputsCopy:"The public preview excludes contacts by schema. A targeted CV is created only after your choice.", deleteDraft:"Delete draft", publicProfile:"Public preview", privateCv:"Targeted CV", publicContains:"The preview contains", publicContainsCopy:"Alias, professional statuses, experience, languages, region and general preferences. No name, contact, employers or exact dates.", copyText:"Copy text", copyPreviewLink:"Copy preview link", linkWarning:"The link encodes allowed fields, but it is not encryption and cannot be revoked. Do not publish it unless you want to disclose the card.",
+      back:"Back", next:"Next", viewResults:"View results", twoOutputs:"TWO OUTPUTS", outputsTitle:"One source of facts — different access levels", outputsCopy:"The public preview excludes contacts by schema. A targeted CV is created only after your choice.", deleteDraft:"Delete draft", publicProfile:"Public preview", privateCv:"Targeted CV", publicContains:"The preview contains", publicContainsCopy:"Alias, professional statuses, experience, languages, region and general preferences. No name, contact, employers or exact dates.", copyText:"Copy text", copyPreviewLink:"Copy preview link", publicPreviewLanguage:"Preview language", linkWarning:"The link encodes allowed fields, but it is not encryption and cannot be revoked. Do not publish it unless you want to disclose the card.",
       cvLanguage:"CV language", recipient:"Recipient (optional)", recipientPlaceholder:"Company or vacancy name", sections:"CV sections", qualifications:"Qualifications", experience:"Experience", languages:"Languages", preferences:"Preferences", history:"Employment history", copyCv:"Copy CV", printCv:"Print / save PDF", footerCopy:"Local professional profile. No document uploads.", saved:"Saved locally", migrated:"Old draft migrated to CV 2.0", step:"Step", of:"of", completeStep:"Answer the marked questions. “Unknown” is a valid answer.", draftIncomplete:"Complete the professional profile first.", cvIncomplete:"A targeted CV needs a name and one valid contact channel.", copied:"Copied", copyFailed:"Could not copy", deleteConfirm:"Delete CV 2.0 data and the old draft from this device?", deleted:"Draft deleted", previewReady:"Preview ready: contacts and employers are excluded.",
       profession:"Professional track", professionValue:"C+E truck driver", status:"Status", country:"Issuing country", validUntil:"Valid until", optionalDetails:"Optional document details", cpcType:"Qualification type", adrSpecialisations:"ADR specialisations", noUpload:"Document numbers and files are not requested.", ceStatus:"C+E licence", cpcStatus:"Driver CPC / Code 95 / professional qualification", tachoStatus:"Digital tachograph driver card", adrStatus:"ADR (when relevant)",
       ceExperience:"Actual C+E driving experience", ceExperienceHelp:"Report hands-on practice, not the licence issue date.", equipmentAnswer:"Do you have experience with specific equipment?", equipment:"Equipment", equipmentHelp:"A tanker does not mean ADR; sea containers, BDF and hook-lift are separate.", cargo:"Cargo types", cargoHelp:"Cargo is stored separately from equipment and qualifications.", cargoRow:"Cargo", experienceLevel:"Independence level", noneEquipment:"No practical equipment experience", selectEquipment:"Select equipment", optionalHistory:"Employment history — optional", optionalHistoryCopy:"For the extended targeted CV. Employers are never included in the public preview.", addJob:"Add employment", employer:"Organisation", role:"Role", startMonth:"Start", endMonth:"End", taskSummary:"Equipment and tasks", remove:"Remove", training:"Willingness to train", trainingCopy:"Shown when a qualification or practical skill needs clarification.",
@@ -65,7 +67,7 @@
     },
     pl:{
       language:"Język", eyebrow:"ROADLINE CV 2.0", heroTitle:"Profesjonalny profil kierowcy C+E", heroCopy:"Kwalifikacje, rzeczywiste doświadczenie i warunki pracy — osobno, bez zbędnych danych.", start:"Utwórz profil", seeOutputs:"Zobacz wyniki", localFirst:"Wersja robocza zostaje w tej przeglądarce", localFirstCopy:"Kontakt nie jest potrzebny do zapisu i nie trafia do publicznego podglądu.", publicPreview:"PUBLICZNY PODGLĄD", sharedNotice:"To karta zawodowa bez danych kontaktowych, tylko do odczytu. Nie potwierdza kwalifikacji.", buildOwn:"Utwórz mój profil", selfDeclared:"Deklaracja kierowcy", profileProgress:"PROFIL", draftTitle:"Autozapis", draftCopy:"Dane są zapisane lokalnie. Na wspólnym telefonie usuń wersję roboczą po eksporcie.",
-      back:"Wstecz", next:"Dalej", viewResults:"Zobacz wyniki", twoOutputs:"DWA WYNIKI", outputsTitle:"Jedno źródło faktów — różne poziomy dostępu", outputsCopy:"Publiczny podgląd wyklucza kontakty według schematu. CV dla adresata powstaje dopiero po Twoim wyborze.", deleteDraft:"Usuń wersję roboczą", publicProfile:"Publiczny podgląd", privateCv:"CV dla adresata", publicContains:"Podgląd zawiera", publicContainsCopy:"Pseudonim, statusy zawodowe, doświadczenie, języki, region i ogólne warunki. Bez imienia, kontaktu, pracodawców i dokładnych dat.", copyText:"Kopiuj tekst", copyPreviewLink:"Kopiuj link podglądu", linkWarning:"Link koduje dozwolone pola, ale nie jest szyfrowaniem i nie można go unieważnić. Nie publikuj go, jeśli nie chcesz ujawniać karty.",
+      back:"Wstecz", next:"Dalej", viewResults:"Zobacz wyniki", twoOutputs:"DWA WYNIKI", outputsTitle:"Jedno źródło faktów — różne poziomy dostępu", outputsCopy:"Publiczny podgląd wyklucza kontakty według schematu. CV dla adresata powstaje dopiero po Twoim wyborze.", deleteDraft:"Usuń wersję roboczą", publicProfile:"Publiczny podgląd", privateCv:"CV dla adresata", publicContains:"Podgląd zawiera", publicContainsCopy:"Pseudonim, statusy zawodowe, doświadczenie, języki, region i ogólne warunki. Bez imienia, kontaktu, pracodawców i dokładnych dat.", copyText:"Kopiuj tekst", copyPreviewLink:"Kopiuj link podglądu", publicPreviewLanguage:"Język podglądu", linkWarning:"Link koduje dozwolone pola, ale nie jest szyfrowaniem i nie można go unieważnić. Nie publikuj go, jeśli nie chcesz ujawniać karty.",
       cvLanguage:"Język CV", recipient:"Adresat (opcjonalnie)", recipientPlaceholder:"Nazwa firmy lub wakatu", sections:"Sekcje CV", qualifications:"Kwalifikacje", experience:"Doświadczenie", languages:"Języki", preferences:"Warunki", history:"Historia zatrudnienia", copyCv:"Kopiuj CV", printCv:"Drukuj / zapisz PDF", footerCopy:"Lokalny profil zawodowy. Bez przesyłania dokumentów.", saved:"Zapisano lokalnie", migrated:"Stara wersja robocza przeniesiona do CV 2.0", step:"Krok", of:"z", completeStep:"Odpowiedz na oznaczone pytania. „Nie wiem” jest poprawną odpowiedzią.", draftIncomplete:"Najpierw uzupełnij zawodową część profilu.", cvIncomplete:"CV dla adresata wymaga imienia i jednego poprawnego kanału kontaktu.", copied:"Skopiowano", copyFailed:"Nie udało się skopiować", deleteConfirm:"Usunąć dane CV 2.0 i starą wersję roboczą z tego urządzenia?", deleted:"Wersję roboczą usunięto", previewReady:"Podgląd gotowy: kontakty i pracodawcy są wykluczeni.",
       profession:"Kierunek zawodowy", professionValue:"Kierowca samochodu ciężarowego C+E", status:"Status", country:"Kraj wydania", validUntil:"Ważne do", optionalDetails:"Opcjonalne dane dokumentu", cpcType:"Typ kwalifikacji", adrSpecialisations:"Specjalizacje ADR", noUpload:"Nie prosimy o numery ani pliki dokumentów.", ceStatus:"Prawo jazdy C+E", cpcStatus:"Kwalifikacja zawodowa / kod 95 / Driver CPC", tachoStatus:"Karta kierowcy do tachografu", adrStatus:"ADR (jeśli dotyczy)",
       ceExperience:"Rzeczywiste doświadczenie C+E", ceExperienceHelp:"Podaj praktykę, nie datę uzyskania prawa jazdy.", equipmentAnswer:"Masz doświadczenie z konkretnym sprzętem?", equipment:"Sprzęt", equipmentHelp:"Cysterna nie oznacza ADR; kontener morski, BDF i hakowiec są rozdzielone.", cargo:"Rodzaje ładunku", cargoHelp:"Ładunek jest zapisany osobno od sprzętu i kwalifikacji.", cargoRow:"Ładunki", experienceLevel:"Poziom samodzielności", noneEquipment:"Brak praktycznego doświadczenia", selectEquipment:"Wybierz sprzęt", optionalHistory:"Historia zatrudnienia — opcjonalnie", optionalHistoryCopy:"Do rozszerzonego CV dla adresata. Pracodawcy nigdy nie trafiają do publicznego podglądu.", addJob:"Dodaj zatrudnienie", employer:"Organizacja", role:"Rola", startMonth:"Początek", endMonth:"Koniec", taskSummary:"Sprzęt i zadania", remove:"Usuń", training:"Gotowość do nauki", trainingCopy:"Pokazywana, gdy kwalifikacja lub praktyka wymaga doprecyzowania.",
@@ -108,6 +110,13 @@
     if(raw.startsWith("uk")) return "uk";
     if(raw.startsWith("pl")) return "pl";
     return "en";
+  }
+
+  function detectPublicLocale(fallback){
+    const requested = new URL(location.href).searchParams.get(PUBLIC_LANG_PARAM);
+    if(LOCALES.includes(requested)) return requested;
+    const saved = localStorage.getItem(PUBLIC_LANG_KEY);
+    return LOCALES.includes(saved) ? saved : fallback;
   }
 
   function t(key, locale = state.lang){ return (TEXT[locale] && TEXT[locale][key]) || TEXT.en[key] || key; }
@@ -162,6 +171,8 @@
     if(!decoded) return null;
     const safe = new URL(current.origin + current.pathname);
     safe.searchParams.set(SHARE_PARAM, model.encodePublicProfile(decoded.publicProfile));
+    const requestedLocale = current.searchParams.get(PUBLIC_LANG_PARAM);
+    if(LOCALES.includes(requestedLocale)) safe.searchParams.set(PUBLIC_LANG_PARAM, requestedLocale);
     safe.hash = "public-profile";
     if(safe.href !== current.href) history.replaceState(null, "", safe);
     return decoded.publicProfile;
@@ -169,9 +180,11 @@
 
   const sharedProfile = loadShared();
   const initialLang = detectLocale();
+  const initialPublicLocale = detectPublicLocale(initialLang);
   const storedStep = Number(localStorage.getItem(STEP_KEY));
   const state = {
     lang:initialLang,
+    publicLocale:initialPublicLocale,
     profile:loadProfile(initialLang),
     step:Number.isInteger(storedStep) && storedStep >= 0 && storedStep < STEP_COUNT ? storedStep : 0,
     sharedProfile,
@@ -208,6 +221,26 @@
     document.querySelectorAll("[data-i18n]").forEach(element=>{ element.textContent = t(element.dataset.i18n); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(element=>{ element.placeholder = t(element.dataset.i18nPlaceholder); });
     document.getElementById("langSelect").value = state.lang;
+  }
+
+  function syncPublicLanguageControls(){
+    ["publicLanguage", "sharedPublicLanguage"].forEach(id=>{
+      document.getElementById(id).value = state.publicLocale;
+    });
+  }
+
+  function setPublicLocale(locale){
+    if(!LOCALES.includes(locale)) return;
+    state.publicLocale = locale;
+    localStorage.setItem(PUBLIC_LANG_KEY, locale);
+    if(state.sharedProfile){
+      const url = new URL(location.href);
+      url.searchParams.set(PUBLIC_LANG_PARAM, locale);
+      history.replaceState(null, "", url);
+    }
+    syncPublicLanguageControls();
+    renderOutputs();
+    renderShared();
   }
 
   let generatedFieldId = 0;
@@ -615,8 +648,9 @@
     ];
   }
 
-  function renderPublicDocument(grid,titleElement,dto,locale){
+  function renderPublicDocument(grid,titleElement,badgeElement,dto,locale){
     titleElement.textContent = dto.displayName || "Driver C+E";
+    badgeElement.textContent = t("selfDeclared",locale);
     grid.replaceChildren();
     publicSections(dto,locale).forEach(section=>renderSection(grid,section.title,section.rows));
   }
@@ -684,7 +718,7 @@
 
   function renderOutputs(){
     const dto = model.buildPublicProfile(state.profile);
-    renderPublicDocument(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle"),dto,state.lang);
+    renderPublicDocument(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle"),document.getElementById("publicSelfDeclared"),dto,state.publicLocale);
     renderCV();
   }
 
@@ -732,7 +766,7 @@
     if(!state.sharedProfile){ editor.hidden=false; intro.hidden=false; shared.hidden=true; return; }
     editor.hidden=true; intro.hidden=true; shared.hidden=false;
     document.getElementById("sharedTitle").textContent = state.sharedProfile.displayName || "Driver C+E";
-    renderPublicDocument(document.getElementById("sharedGrid"),document.getElementById("sharedDocumentTitle"),state.sharedProfile,state.lang);
+    renderPublicDocument(document.getElementById("sharedGrid"),document.getElementById("sharedDocumentTitle"),document.getElementById("sharedSelfDeclared"),state.sharedProfile,state.publicLocale);
   }
 
   document.getElementById("langSelect").addEventListener("change",event=>{
@@ -750,6 +784,8 @@
   document.getElementById("backBtn").addEventListener("click",()=>{ if(state.step>0){state.step-=1;localStorage.setItem(STEP_KEY,String(state.step));renderStep();} });
   document.getElementById("publicTab").addEventListener("click",()=>setOutputTab("public"));
   document.getElementById("cvTab").addEventListener("click",()=>setOutputTab("cv"));
+  document.getElementById("publicLanguage").addEventListener("change",event=>setPublicLocale(event.target.value));
+  document.getElementById("sharedPublicLanguage").addEventListener("change",event=>setPublicLocale(event.target.value));
   document.getElementById("cvLanguage").addEventListener("change",renderCV);
   document.getElementById("cvRecipient").addEventListener("input",renderCV);
   document.querySelectorAll('input[name="cvSection"]').forEach(input=>input.addEventListener("change",renderCV));
@@ -761,6 +797,7 @@
     if(!ensureDraft()) return;
     const url = new URL(location.origin + location.pathname);
     url.searchParams.set(SHARE_PARAM,model.encodePublicProfile(model.buildPublicProfile(state.profile)));
+    url.searchParams.set(PUBLIC_LANG_PARAM,state.publicLocale);
     url.hash = "public-profile";
     copyText(url.toString()).then(success=>{if(success) toast(t("previewReady"));});
   });
@@ -783,6 +820,7 @@
   });
 
   applyTranslations();
+  syncPublicLanguageControls();
   document.getElementById("cvLanguage").value = state.profile.cvVariant.locale || state.lang;
   document.getElementById("cvRecipient").value = state.profile.cvVariant.recipient || "";
   document.querySelectorAll('input[name="cvSection"]').forEach(input=>{input.checked = state.profile.cvVariant.sections.includes(input.value);});

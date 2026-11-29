@@ -68,6 +68,25 @@ test("HTML exposes all four UI languages and privacy-safe shared-page defaults",
   assert.ok(html.indexOf("cv-model.js") < html.indexOf("cv.js"), "model loads before the UI application");
 });
 
+test("public preview has independent RU, PL, EN and UA language controls in editor and shared modes", ()=>{
+  for(const id of ["publicLanguage", "sharedPublicLanguage"]){
+    const match = html.match(new RegExp(`<select id="${id}">([\\s\\S]*?)<\\/select>`));
+    assert.ok(match, `${id} is present`);
+    const options = [...match[1].matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)]
+      .map(([,value,label])=>({value,label}));
+    assert.deepEqual(options, [
+      {value:"ru",label:"RU"},
+      {value:"pl",label:"PL"},
+      {value:"en",label:"EN"},
+      {value:"uk",label:"UA"}
+    ]);
+  }
+  assert.match(appSource, /state\.publicLocale/);
+  assert.match(appSource, /renderPublicDocument\([^\n]+state\.publicLocale\)/);
+  assert.match(appSource, /url\.searchParams\.set\(PUBLIC_LANG_PARAM,state\.publicLocale\)/);
+  assert.match(appSource, /if\(LOCALES\.includes\(requestedLocale\)\) safe\.searchParams\.set\(PUBLIC_LANG_PARAM, requestedLocale\)/);
+});
+
 test("rendering code avoids executable HTML sinks", ()=>{
   for(const sink of [/\.innerHTML\s*=/, /insertAdjacentHTML\s*\(/, /document\.write\s*\(/, /\beval\s*\(/, /new Function\s*\(/]){
     assert.doesNotMatch(appSource, sink);
