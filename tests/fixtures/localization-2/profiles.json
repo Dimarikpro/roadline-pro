@@ -1,0 +1,162 @@
+{
+  "fixtureSet": "localization-2-baseline",
+  "anonymization": "All names and organisations are synthetic; contacts use example.invalid or the reserved North American 555-0100 range.",
+  "v1Draft": {
+    "storageKey": "roadline_cv_answers_v1",
+    "value": {
+      "workType": "intl",
+      "experience": "1-3",
+      "trailers": ["container", "tanker"],
+      "regions": ["PL", "DE", "BENELUX", "EU"],
+      "schedule": "3/1",
+      "documents": ["code95", "card", "adr"],
+      "statusEU": "process",
+      "contactName": "Fixture Driver",
+      "contactPhone": "+1 202 555 0100"
+    }
+  },
+  "v2SingleLegacyCvVariant": {
+    "schemaVersion": 2,
+    "professionCode": "truck_driver_ce",
+    "locale": "ru",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Legacy Fixture"},
+    "qualifications": {"ce": {"status": "unknown"}},
+    "cvVariant": {
+      "locale": "pl",
+      "recipient": "Example Carrier",
+      "sections": ["qualifications", "history"]
+    }
+  },
+  "v2DualCvVariantsEmptySections": {
+    "schemaVersion": 2,
+    "professionCode": "truck_driver_ce",
+    "locale": "ru",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Dual Fixture"},
+    "qualifications": {"ce": {"status": "unknown"}},
+    "cvVariants": {
+      "active": "detailed",
+      "short": {"locale": "pl", "recipient": "Short Example", "sections": []},
+      "detailed": {"locale": "uk", "recipient": "Detailed Example", "sections": []}
+    }
+  },
+  "validAddressedCv": {
+    "schemaVersion": 2,
+    "professionCode": "truck_driver_ce",
+    "locale": "en",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Sample C+E Driver"},
+    "qualifications": {
+      "ce": {"status": "valid", "issuingCountry": "PL", "validUntil": "2031-06-30"},
+      "cpc": {"status": "valid", "issuingCountry": "PL", "validUntil": "2030-05-31", "cpcType": "eu_code_95"},
+      "tachograph": {"status": "valid", "issuingCountry": "PL", "validUntil": "2030-03-31"},
+      "adr": {"status": "absent", "specialisations": []}
+    },
+    "experience": {
+      "ceRange": "2_5y",
+      "equipmentAnswer": "selected",
+      "equipment": [{"code": "tautliner", "level": "independent"}],
+      "cargo": [{"code": "general", "level": "independent"}],
+      "operations": [
+        {"code": "manual_loading_unloading", "experience": "assisted", "authorization": "unknown", "willingness": "negotiable"},
+        {"code": "manual_pallet_jack", "experience": "independent", "authorization": "held", "willingness": "yes"},
+        {"code": "truck_mounted_forklift", "experience": "learning", "authorization": "pending", "willingness": "negotiable"}
+      ],
+      "employmentHistory": [
+        {"employer": "Example Logistics", "role": "C+E Driver", "startMonth": "2024-01", "endMonth": "2026-10", "summary": "Synthetic regional and international routes."}
+      ]
+    },
+    "workingLanguages": [{"code": "pl", "level": "operational"}, {"code": "en", "level": "basic"}],
+    "preferences": {
+      "baseCountry": "PL",
+      "baseCity": "Sample Region",
+      "routeTypes": ["international"],
+      "routeCountries": ["DE", "NL"],
+      "routeRegions": ["benelux", "europe"],
+      "rotation": "3_1",
+      "homeTime": "rotation",
+      "shifts": {"day": "accepted", "night": "negotiable", "weekends": "negotiable"},
+      "overnights": "3_5",
+      "availability": {"type": "date", "date": "2027-01-15"}
+    },
+    "training": ["adr", "routes"],
+    "privateIdentity": {
+      "cvName": "Fixture Driver",
+      "contact": {"type": "email", "value": "fixture.driver@example.invalid", "bestTime": "Weekdays 12:00 UTC"}
+    },
+    "cvVariants": {
+      "active": "short",
+      "short": {"locale": "pl", "recipient": "Example Carrier", "sections": ["qualifications", "experience", "languages", "contact"]},
+      "detailed": {"locale": "uk", "recipient": "Example Fleet", "sections": ["qualifications", "experience", "languages", "preferences", "history", "contact"]}
+    }
+  },
+  "incompleteAddressedCvWithValidContact": {
+    "schemaVersion": 2,
+    "professionCode": "truck_driver_ce",
+    "locale": "en",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Incomplete Fixture"},
+    "qualifications": {"ce": {"status": "valid"}},
+    "privateIdentity": {
+      "cvName": "Fixture Driver",
+      "contact": {"type": "email", "value": "fixture.driver@example.invalid", "bestTime": "12:00 UTC"}
+    },
+    "cvVariants": {
+      "active": "short",
+      "short": {"locale": "en", "recipient": "", "sections": ["contact"]},
+      "detailed": {"locale": "en", "recipient": "", "sections": ["contact"]}
+    }
+  },
+  "longText": {
+    "schemaVersion": 2,
+    "locale": "en",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Synthetic Long Display Name With Extra Words For Boundary Testing Only"},
+    "qualifications": {"ce": {"status": "unknown"}},
+    "experience": {
+      "employmentHistory": [{
+        "employer": "Example Logistics Organisation With A Deliberately Long Synthetic Name For Fixture Boundary Checks Only",
+        "role": "International C+E Driver And Synthetic Fixture Role With Extra Boundary Text Repeated For Limits",
+        "startMonth": "2020-01",
+        "endMonth": "2026-11",
+        "summary": "This is synthetic fixture content repeated to exercise the stored employment summary boundary without identifying a real person or employer. This is synthetic fixture content repeated to exercise the stored employment summary boundary without identifying a real person or employer. This is synthetic fixture content repeated to exercise the stored employment summary boundary without identifying a real person or employer."
+      }]
+    },
+    "preferences": {
+      "baseCountry": "PL",
+      "baseCity": "Synthetic Region Name Repeated For A Deliberately Long Locality Boundary Test Without A Real Address Synthetic Region Name Repeated"
+    },
+    "privateIdentity": {
+      "cvName": "Synthetic Fixture Driver Name Repeated For A Deliberately Long Private Name Boundary Test Without A Real Person",
+      "contact": {"type": "email", "value": "fixture.driver@example.invalid", "bestTime": "Synthetic preferred contact time repeated for a deliberately long boundary test without real scheduling data"}
+    },
+    "cvVariants": {
+      "active": "detailed",
+      "short": {"locale": "en", "recipient": "", "sections": []},
+      "detailed": {"locale": "en", "recipient": "Synthetic Recipient Name Repeated For A Deliberately Long Boundary Test Without A Real Company Synthetic Recipient Name", "sections": ["history", "contact"]}
+    }
+  },
+  "publicAvailabilityMonth": {
+    "schemaVersion": 2,
+    "locale": "en",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Availability Fixture"},
+    "qualifications": {"ce": {"status": "unknown"}},
+    "preferences": {"availability": {"type": "date", "date": "2027-01-15"}}
+  },
+  "operationsFromPr8": {
+    "schemaVersion": 2,
+    "locale": "en",
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "publicIdentity": {"displayName": "Operations Fixture"},
+    "qualifications": {"ce": {"status": "unknown"}},
+    "experience": {
+      "operations": [
+        {"code": "manual_loading_unloading", "experience": "assisted", "authorization": "absent", "willingness": "yes"},
+        {"code": "manual_pallet_jack", "experience": "independent", "authorization": "held", "willingness": "negotiable"},
+        {"code": "truck_mounted_forklift", "experience": "learning", "authorization": "pending", "willingness": "no"}
+      ]
+    }
+  }
+}
