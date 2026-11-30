@@ -13,6 +13,10 @@
   const QUALIFICATION_STATUSES = new Set(["", "valid", "expired", "pending", "absent", "unknown"]);
   const EXPERIENCE_RANGES = new Set(["", "none", "lt_6m", "6_12m", "1_2y", "2_5y", "5y_plus"]);
   const EXPERIENCE_LEVELS = new Set(["unknown", "learning", "assisted", "independent"]);
+  const OPERATION_CODES = ["manual_loading_unloading", "manual_pallet_jack", "truck_mounted_forklift"];
+  const OPERATION_EXPERIENCE_LEVELS = new Set(["", "none", "learning", "assisted", "independent"]);
+  const OPERATION_AUTHORIZATION_STATUSES = new Set(["", "held", "pending", "absent", "unknown"]);
+  const OPERATION_WILLINGNESS_STATES = new Set(["", "yes", "negotiable", "no"]);
   const EQUIPMENT_CODES = new Set([
     "tautliner", "reefer", "sea_container", "bdf", "hook_lift", "tanker",
     "silo", "car_carrier", "low_bed", "walking_floor"
@@ -102,6 +106,10 @@
     return { type, status:"", issuingCountry:"", validUntil:"", scope:"", selfDeclared:true };
   }
 
+  function emptyOperation(code){
+    return { code, experience:"", authorization:"", willingness:"" };
+  }
+
   function createCVSettings(locale, mode){
     return {
       locale,
@@ -129,6 +137,7 @@
         equipmentAnswer:"",
         equipment:[],
         cargo:[],
+        operations:OPERATION_CODES.map(emptyOperation),
         employmentHistory:[]
       },
       workingLanguages:[],
@@ -216,6 +225,16 @@
       }, []).slice(0, 6);
     }
     if(profile.experience.equipmentAnswer === "none") profile.experience.cargo = [];
+    const rawOperations = Array.isArray(experience.operations) ? experience.operations : [];
+    profile.experience.operations = OPERATION_CODES.map(code=>{
+      const operation = rawOperations.find(item=>item && item.code === code) || {};
+      return {
+        code,
+        experience:enumValue(operation.experience, OPERATION_EXPERIENCE_LEVELS),
+        authorization:enumValue(operation.authorization, OPERATION_AUTHORIZATION_STATUSES),
+        willingness:enumValue(operation.willingness, OPERATION_WILLINGNESS_STATES)
+      };
+    });
     if(Array.isArray(experience.employmentHistory)){
       profile.experience.employmentHistory = experience.employmentHistory.slice(0, 5).map(item=>({
         employer:cleanString(item && item.employer, 80),
@@ -597,6 +616,24 @@
     return { valid:errors.length === 0, errors };
   }
 
+  function getAddressedOperationFacts(rawProfile, mode = "short"){
+    const operations = sanitizeProfile(rawProfile).experience.operations
+      .filter(operation=>operation.experience || operation.authorization || operation.willingness);
+    if(mode !== "detailed"){
+      return operations.map(operation=>({
+        code:operation.code,
+        experience:operation.experience,
+        authorization:operation.authorization,
+        willingness:operation.willingness
+      }));
+    }
+    return operations.flatMap(operation=>[
+      operation.experience ? {code:operation.code,field:"experience",value:operation.experience} : null,
+      operation.authorization ? {code:operation.code,field:"authorization",value:operation.authorization} : null,
+      operation.willingness ? {code:operation.code,field:"willingness",value:operation.willingness} : null
+    ].filter(Boolean));
+  }
+
   function getAddressedCVSettings(rawProfile, mode){
     const profile = sanitizeProfile(rawProfile);
     const safeMode = CV_MODES.has(mode) ? mode : profile.cvVariants.active;
@@ -677,6 +714,7 @@
     PROFESSION_CODE,
     SHARE_VERSION,
     CV_DEFAULT_SECTIONS,
+    OPERATION_CODES:[...OPERATION_CODES],
     createEmptyProfile,
     sanitizeProfile,
     migrateLegacyAnswers,
@@ -687,6 +725,7 @@
     decodeSharedProfile,
     effectiveQualificationStatus,
     localDateString,
+    getAddressedOperationFacts,
     getAddressedCVSettings,
     updateAddressedCVSettings,
     validateDraft,

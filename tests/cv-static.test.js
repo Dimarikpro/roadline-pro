@@ -62,6 +62,28 @@ test("every professional value label is translated in all four locales", ()=>{
   }
 });
 
+test("professional operations use neutral codes, localized terminology and the MOFFETT caution", ()=>{
+  const text = vm.runInNewContext(`(${objectLiteralAfter("const TEXT =")})`, Object.create(null));
+  const labels = vm.runInNewContext(`(${objectLiteralAfter("const VALUE_LABELS =")})`, Object.create(null));
+  assert.deepEqual(Object.keys(labels.operation), ["manual_loading_unloading", "manual_pallet_jack", "truck_mounted_forklift"]);
+  assert.match(labels.operation.manual_pallet_jack.ru,/рохля/iu);
+  assert.match(labels.operation.manual_pallet_jack.pl,/paleciak.*ręczny wózek paletowy/iu);
+  assert.equal(labels.operation.manual_pallet_jack.en,"Manual pallet jack");
+  assert.doesNotMatch(labels.operation.manual_pallet_jack.uk,/рохля/iu);
+  for(const locale of ["ru","uk","en","pl"]){
+    assert.match(text[locale].moffettDisclaimer,/MOFFETT/u);
+    assert.ok(text[locale].professionalOperationsCopy.length > 80);
+  }
+});
+
+test("addressed CV renders compact short and non-empty detailed operation facts while public preview stays unchanged", ()=>{
+  assert.match(appSource,/getAddressedOperationFacts\(profile,"short"\)/);
+  assert.match(appSource,/getAddressedOperationFacts\(profile,"detailed"\)/);
+  assert.match(appSource,/operation\.experience \?[^\n]+: ""/);
+  const publicRenderer = appSource.slice(appSource.indexOf("function publicSections"),appSource.indexOf("function renderPublicDocument"));
+  assert.doesNotMatch(publicRenderer,/professionalOperations|operationsRow|getAddressedOperationFacts/);
+});
+
 test("HTML exposes all four UI languages and privacy-safe shared-page defaults", ()=>{
   for(const locale of ["ru", "uk", "en", "pl"]) assert.match(html, new RegExp(`<option value="${locale}"`));
   assert.match(html, /<meta name="referrer" content="no-referrer">/);

@@ -8,6 +8,7 @@ Static Roadline website with Roadline CV 2.0 in `cv/`.
 - The versioned profile is stored under `roadline_cv_profile_v2` in localStorage.
 - Legacy `roadline_cv_answers_v1` drafts and v1/v2 profile URLs are migrated through `cv/cv-model.js`.
 - One profile produces independently configured short and detailed targeted CVs; each mode keeps its own language, recipient and disclosed sections.
+- Optional loading/unloading, manual pallet-jack and truck-mounted-forklift facts keep experience, self-declared training/authorisation and willingness separate. They appear only in targeted CVs, not in the public preview DTO.
 - Run all model, privacy, locale and print-contract tests with `node --test tests/*.test.js`.
 
 The public preview is produced by an explicit allowlist. It excludes private identity, contacts, employers, exact availability dates and document details. The preview URL is an encoded static snapshot, not encryption or revocable publication.
