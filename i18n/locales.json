@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "defaultLocale": "en",
+  "aliases": {
+    "ua": "uk"
+  },
+  "surfaces": [
+    "ui",
+    "cv",
+    "public"
+  ],
+  "locales": {
+    "ru": {
+      "tag": "ru",
+      "autonym": "Русский",
+      "direction": "ltr",
+      "formatLocale": "ru-RU",
+      "catalog": "ru",
+      "enabled": {
+        "ui": true,
+        "cv": true,
+        "public": true
+      },
+      "catalogs": {
+        "common": "./catalogs/ru/common.json",
+        "landing": "./catalogs/ru/landing.json",
+        "cv": "./catalogs/ru/cv.json",
+        "public": "./catalogs/ru/public.json"
+      }
+    },
+    "pl": {
+      "tag": "pl",
+      "autonym": "Polski",
+      "direction": "ltr",
+      "formatLocale": "pl-PL",
+      "catalog": "pl",
+      "enabled": {
+        "ui": true,
+        "cv": true,
+        "public": true
+      },
+      "catalogs": {
+        "common": "./catalogs/pl/common.json",
+        "landing": "./catalogs/pl/landing.json",
+        "cv": "./catalogs/pl/cv.json",
+        "public": "./catalogs/pl/public.json"
+      }
+    },
+    "en": {
+      "tag": "en",
+      "autonym": "English",
+      "direction": "ltr",
+      "formatLocale": "en-GB",
+      "catalog": "en",
+      "enabled": {
+        "ui": true,
+        "cv": true,
+        "public": true
+      },
+      "catalogs": {
+        "common": "./catalogs/en/common.json",
+        "landing": "./catalogs/en/landing.json",
+        "cv": "./catalogs/en/cv.json",
+        "public": "./catalogs/en/public.json"
+      }
+    },
+    "uk": {
+      "tag": "uk",
+      "autonym": "Українська",
+      "direction": "ltr",
+      "formatLocale": "uk-UA",
+      "catalog": "uk",
+      "enabled": {
+        "ui": true,
+        "cv": true,
+        "public": true
+      },
+      "catalogs": {
+        "common": "./catalogs/uk/common.json",
+        "landing": "./catalogs/uk/landing.json",
+        "cv": "./catalogs/uk/cv.json",
+        "public": "./catalogs/uk/public.json"
+      }
+    },
+    "de": {
+      "tag": "de",
+      "autonym": "Deutsch",
+      "direction": "ltr",
+      "formatLocale": "de-DE",
+      "catalog": "de",
+      "enabled": {
+        "ui": false,
+        "cv": false,
+        "public": false
+      },
+      "catalogs": {}
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "release": "localization-2-task-02",
+  "defaultLocale": "en",
+  "catalogPolicy": {
+    "required": false,
+    "transition": "Translation catalogs are extracted in Task 03. Until then, missing catalog files are allowed; every catalog that does exist is validated strictly."
+  },
+  "namespaces": {
+    "common": {
+      "surfaces": [
+        "ui",
+        "cv",
+        "public"
+      ],
+      "requiredKeys": [],
+      "placeholders": {},
+      "legal": false
+    },
+    "landing": {
+      "surfaces": [
+        "ui"
+      ],
+      "requiredKeys": [],
+      "placeholders": {},
+      "legal": false
+    },
+    "cv": {
+      "surfaces": [
+        "cv"
+      ],
+      "requiredKeys": [],
+      "placeholders": {},
+      "legal": false
+    },
+    "public": {
+      "surfaces": [
+        "public"
+      ],
+      "requiredKeys": [],
+      "placeholders": {},
+      "legal": false
+    },
+    "legal": {
+      "surfaces": [],
+      "requiredKeys": [],
+      "placeholders": {},
+      "legal": true
+    }
+  },
+  "legalPolicy": {
+    "enabled": false,
+    "approvals": []
+  }
+}
