@@ -82,6 +82,60 @@ test("migrates all legacy region choices into active v2 route fields", ()=>{
   assert.deepEqual(migrated.preferences.routeRegions, ["benelux", "scandinavia", "europe"]);
 });
 
+test("empty, legacy and previously saved profiles gain blank optional professional operations", ()=>{
+  const expected = model.OPERATION_CODES.map(code=>({code,experience:"",authorization:"",willingness:""}));
+  assert.deepEqual(model.createEmptyProfile("en").experience.operations, expected);
+  assert.deepEqual(model.migrateLegacyAnswers({experience:"1-3"}).experience.operations, expected);
+
+  const previousProfile = completeProfile();
+  delete previousProfile.experience.operations;
+  assert.deepEqual(model.sanitizeProfile(previousProfile).experience.operations, expected);
+});
+
+test("professional operation characteristics persist independently and invalid values fail closed", ()=>{
+  const profile = completeProfile();
+  profile.experience.operations = [
+    {code:"manual_loading_unloading",experience:"assisted",authorization:"absent",willingness:"yes"},
+    {code:"manual_pallet_jack",experience:"independent",authorization:"held",willingness:"negotiable"},
+    {code:"truck_mounted_forklift",experience:"none",authorization:"pending",willingness:"no"},
+    {code:"unexpected_operation",experience:"independent",authorization:"held",willingness:"yes"}
+  ];
+
+  const reopened = model.sanitizeProfile(JSON.parse(JSON.stringify(profile)));
+  assert.deepEqual(reopened.experience.operations, [
+    {code:"manual_loading_unloading",experience:"assisted",authorization:"absent",willingness:"yes"},
+    {code:"manual_pallet_jack",experience:"independent",authorization:"held",willingness:"negotiable"},
+    {code:"truck_mounted_forklift",experience:"none",authorization:"pending",willingness:"no"}
+  ]);
+
+  reopened.experience.operations[0] = {
+    code:"manual_loading_unloading",experience:"expert",authorization:"verified",willingness:"always"
+  };
+  assert.deepEqual(model.sanitizeProfile(reopened).experience.operations[0], {
+    code:"manual_loading_unloading",experience:"",authorization:"",willingness:""
+  });
+});
+
+test("short and detailed CV operation projections include only selected non-empty facts", ()=>{
+  const profile = completeProfile();
+  profile.experience.operations = [
+    {code:"manual_loading_unloading",experience:"",authorization:"",willingness:""},
+    {code:"manual_pallet_jack",experience:"independent",authorization:"",willingness:"yes"},
+    {code:"truck_mounted_forklift",experience:"none",authorization:"pending",willingness:""}
+  ];
+
+  assert.deepEqual(model.getAddressedOperationFacts(profile,"short"), [
+    {code:"manual_pallet_jack",experience:"independent",authorization:"",willingness:"yes"},
+    {code:"truck_mounted_forklift",experience:"none",authorization:"pending",willingness:""}
+  ]);
+  assert.deepEqual(model.getAddressedOperationFacts(profile,"detailed"), [
+    {code:"manual_pallet_jack",field:"experience",value:"independent"},
+    {code:"manual_pallet_jack",field:"willingness",value:"yes"},
+    {code:"truck_mounted_forklift",field:"experience",value:"none"},
+    {code:"truck_mounted_forklift",field:"authorization",value:"pending"}
+  ]);
+});
+
 test("repairs profiles already migrated by an earlier v2 build without overwriting current answers", ()=>{
   const previousV2 = completeProfile();
   previousV2.preferences.routeRegions = [];
@@ -106,6 +160,11 @@ test("public allowlist excludes private identity and employment history", ()=>{
   profile.experience.employmentHistory = [{employer:"Secret Employer",role:"Driver",startMonth:"2024-01",endMonth:"2025-02",summary:"Private route"}];
   profile.migration = {source:"roadline_cv_answers_v1",legacyAnswers:{statusEU:"visa",documents:["adr"]}};
   profile.passportNumber = "ABC123";
+  profile.experience.operations = [
+    {code:"manual_loading_unloading",experience:"independent",authorization:"held",willingness:"yes"},
+    {code:"manual_pallet_jack",experience:"independent",authorization:"unknown",willingness:"yes"},
+    {code:"truck_mounted_forklift",experience:"learning",authorization:"pending",willingness:"negotiable"}
+  ];
 
   const publicProfile = model.buildPublicProfile(profile, {today:"2026-11-26"});
   const serialized = JSON.stringify(publicProfile);
@@ -117,6 +176,8 @@ test("public allowlist excludes private identity and employment history", ()=>{
   assert.equal(publicProfile.displayName, "Northbound driver");
   assert.deepEqual(publicProfile.experience.equipment, [{code:"tanker",level:"learning"}]);
   assert.deepEqual(publicProfile.experience.cargo, [{code:"food_liquid",level:"assisted"}]);
+  assert.equal("operations" in publicProfile.experience, false);
+  assert.equal(serialized.includes("manual_pallet_jack"), false);
 });
 
 test("UI and targeted-CV locale changes leave public facts and private visibility unchanged", ()=>{
@@ -221,10 +282,12 @@ test("share decoder sanitizes injected fields and reads legacy links without con
   const publicProfile = model.buildPublicProfile(completeProfile());
   publicProfile.phone = "+48 111 222 333";
   publicProfile.qualifications.ce.number = "SECRET";
+  publicProfile.experience.operations = [{code:"truck_mounted_forklift",authorization:"held"}];
   const decoded = model.decodeSharedProfile(model.encodePublicProfile(publicProfile));
   const serialized = JSON.stringify(decoded.publicProfile);
   assert.equal(serialized.includes("111 222"), false);
   assert.equal(serialized.includes("SECRET"), false);
+  assert.equal(serialized.includes("truck_mounted_forklift"), false);
 
   const legacyPayload = Buffer.from(JSON.stringify({
     v:2,

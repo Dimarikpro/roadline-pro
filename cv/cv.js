@@ -32,6 +32,7 @@
       ceStatus:"Категория C+E", cpcStatus:"Профессиональная квалификация / Code 95 / CPC", tachoStatus:"Карта цифрового тахографа", adrStatus:"ADR (если применимо)",
       ceExperience:"Фактический опыт вождения C+E", ceExperienceHelp:"Укажите практику, а не дату получения прав.", equipmentAnswer:"Есть ли опыт с конкретным оборудованием?", equipment:"Оборудование", equipmentHelp:"Цистерна не означает ADR; морской контейнер, BDF и hook-lift разделены.", cargo:"Типы груза", cargoHelp:"Груз хранится отдельно от оборудования и квалификаций.", experienceLevel:"Уровень самостоятельности", noneEquipment:"Нет практического опыта", selectEquipment:"Выбрать оборудование",
       cargoRow:"Грузы",
+      professionalOperations:"Профессиональные операции — необязательно", professionalOperationsCopy:"Опыт, обучение/допуск и готовность сохраняются отдельно. Это самодекларация: Roadline не подтверждает право управления и не запрашивает номера или сканы документов.", operationExperience:"Опыт", operationAuthorization:"Обучение / допуск", operationWillingness:"Готовность выполнять", operationsRow:"Профессиональные операции", moffettDisclaimer:"Для MOFFETT необходимость обучения или допуска зависит от страны, работодателя и оборудования. Roadline не подтверждает право управления.",
       optionalHistory:"История работы — необязательно", optionalHistoryCopy:"Для расширенного адресного CV. Работодатели никогда не попадают в публичный preview.", addJob:"Добавить место работы", employer:"Организация", role:"Роль", startMonth:"Начало", endMonth:"Окончание", taskSummary:"Оборудование и задачи", remove:"Удалить", training:"Готовность учиться", trainingCopy:"Показывается, когда квалификация или практика требуют уточнения.",
       workingLanguages:"Рабочие языки", workingLanguagesHelp:"Язык интерфейса не добавляется автоматически. Выберите язык и уровень общения на работе.", addLanguage:"Добавить язык", level:"Уровень",
       baseCountry:"Предпочтительная страна / база", baseCity:"Город или регион (без точного адреса)", routes:"Желаемые маршруты", routeRegions:"Регионы маршрутов — необязательно", routeCountries:"Страны маршрутов — необязательно", geographyHelp:"Это предпочтения по работе, а не гражданство и не право на работу.",
@@ -49,6 +50,7 @@
       cvVariant:"Варіант CV", shortCv:"Коротке CV", shortCvCopy:"Компактно для швидкого відгуку, зазвичай одна сторінка A4.", detailedCv:"Докладне CV", detailedCvCopy:"Усі вибрані та заповнені професійні відомості.", includeContact:"Контакт", cvLanguage:"Мова CV", recipient:"Одержувач (необов’язково)", recipientPlaceholder:"Назва компанії або вакансії", sections:"Розділи CV", qualifications:"Кваліфікації", experience:"Досвід", languages:"Мови", preferences:"Умови", history:"Історія роботи", copyCv:"Копіювати CV", printCv:"Друк / зберегти PDF", footerCopy:"Локальний професійний профіль. Без завантаження документів.", saved:"Збережено локально", migrated:"Стару чернетку перенесено до CV 2.0", step:"Крок", of:"з", completeStep:"Дайте відповіді на позначені питання. «Не знаю» — допустима відповідь.", draftIncomplete:"Спочатку заповніть професійну частину профілю.", cvIncomplete:"Заповніть ім’я та контактні дані, вибрані для цього CV.", copied:"Скопійовано", copyFailed:"Не вдалося скопіювати", deleteConfirm:"Видалити локальні дані CV 2.0 і стару чернетку з цього пристрою?", deleted:"Чернетку видалено", previewReady:"Preview готовий: контакти та роботодавці виключені.",
       profession:"Професійний напрям", professionValue:"Водій вантажного автомобіля C+E", status:"Статус", country:"Країна видачі", validUntil:"Дійсний до", optionalDetails:"Необов’язкові деталі документа", cpcType:"Тип кваліфікації", adrSpecialisations:"Спеціалізації ADR", noUpload:"Номери й файли документів не запитуються.", ceStatus:"Категорія C+E", cpcStatus:"Професійна кваліфікація / Code 95 / CPC", tachoStatus:"Картка цифрового тахографа", adrStatus:"ADR (якщо застосовно)",
       ceExperience:"Фактичний досвід водіння C+E", ceExperienceHelp:"Вкажіть практику, а не дату отримання прав.", equipmentAnswer:"Чи є досвід із конкретним обладнанням?", equipment:"Обладнання", equipmentHelp:"Цистерна не означає ADR; морський контейнер, BDF і hook-lift розділені.", cargo:"Типи вантажу", cargoHelp:"Вантаж зберігається окремо від обладнання та кваліфікацій.", cargoRow:"Вантажі", experienceLevel:"Рівень самостійності", noneEquipment:"Немає практичного досвіду", selectEquipment:"Вибрати обладнання", optionalHistory:"Історія роботи — необов’язково", optionalHistoryCopy:"Для розширеного адресного CV. Роботодавці ніколи не потрапляють у public preview.", addJob:"Додати місце роботи", employer:"Організація", role:"Роль", startMonth:"Початок", endMonth:"Завершення", taskSummary:"Обладнання та завдання", remove:"Видалити", training:"Готовність навчатися", trainingCopy:"Показується, коли кваліфікація або практика потребують уточнення.",
+      professionalOperations:"Професійні операції — необов’язково", professionalOperationsCopy:"Досвід, навчання/допуск і готовність зберігаються окремо. Це самодекларація: Roadline не підтверджує право керування й не запитує номери або скани документів.", operationExperience:"Досвід", operationAuthorization:"Навчання / допуск", operationWillingness:"Готовність виконувати", operationsRow:"Професійні операції", moffettDisclaimer:"Для MOFFETT потреба в навчанні або допуску залежить від країни, роботодавця й обладнання. Roadline не підтверджує право керування.",
       workingLanguages:"Робочі мови", workingLanguagesHelp:"Мова інтерфейсу не додається автоматично. Виберіть мову та рівень спілкування на роботі.", addLanguage:"Додати мову", level:"Рівень", baseCountry:"Бажана країна / база", baseCity:"Місто або регіон (без точної адреси)", routes:"Бажані маршрути", routeRegions:"Регіони маршрутів — необов’язково", routeCountries:"Країни маршрутів — необов’язково", geographyHelp:"Це робочі вподобання, а не громадянство чи право на роботу.",
       rotation:"Система роботи", homeTime:"Повернення додому", dayShift:"Денні зміни", nightShift:"Нічні зміни", weekends:"Робота у вихідні", overnights:"Ночівлі в рейсі", availability:"Коли готові почати", availabilityDate:"Точна дата (у public буде лише місяць)", displayName:"Ім’я для публічної картки", displayNameHelp:"Псевдонім або коротке професійне ім’я. Контакт сюди не вводьте.", cvName:"Ім’я для адресного CV", contactType:"Один вибраний канал зв’язку", contactValue:"Контакт", bestTime:"Зручний час / часовий пояс", privateOnly:"Ці дані залишаються приватними й з’являються лише в адресному CV.", reviewReady:"Професійну частину заповнено", reviewNotReady:"Професійну частину ще не заповнено", contactOptional:"Контакт можна додати пізніше; він не потрібен для чернетки та public preview.",
       profile:"Профіль", documents:"Професійні статуси", actualExperience:"Фактичний досвід C+E", equipmentRow:"Обладнання", workingLanguageRow:"Робочі мови", base:"База", routeType:"Маршрути", conditions:"Умови роботи", availabilityRow:"Доступність", contact:"Контакт", recipientRow:"Одержувач", generated:"Сформовано", trainingRow:"Готовність до навчання", unknown:"Не вказано", noData:"Немає даних", publicUpdated:"Актуально на", sectionsSelected:"Розділи", cvReady:"CV готове до копіювання й друку", cvNeedsContact:"Заповніть обов’язкові поля профілю та вибраний контакт", printHint:"Відкриється системний друк; виберіть «Зберегти як PDF».",
@@ -60,6 +62,7 @@
       cvVariant:"CV version", shortCv:"Short CV", shortCvCopy:"Compact for a quick application, typically one A4 page.", detailedCv:"Detailed CV", detailedCvCopy:"All selected and completed professional information.", includeContact:"Contact", cvLanguage:"CV language", recipient:"Recipient (optional)", recipientPlaceholder:"Company or vacancy name", sections:"CV sections", qualifications:"Qualifications", experience:"Experience", languages:"Languages", preferences:"Preferences", history:"Employment history", copyCv:"Copy CV", printCv:"Print / save PDF", footerCopy:"Local professional profile. No document uploads.", saved:"Saved locally", migrated:"Old draft migrated to CV 2.0", step:"Step", of:"of", completeStep:"Answer the marked questions. “Unknown” is a valid answer.", draftIncomplete:"Complete the professional profile first.", cvIncomplete:"Complete the name and any contact details selected for this CV.", copied:"Copied", copyFailed:"Could not copy", deleteConfirm:"Delete CV 2.0 data and the old draft from this device?", deleted:"Draft deleted", previewReady:"Preview ready: contacts and employers are excluded.",
       profession:"Professional track", professionValue:"C+E truck driver", status:"Status", country:"Issuing country", validUntil:"Valid until", optionalDetails:"Optional document details", cpcType:"Qualification type", adrSpecialisations:"ADR specialisations", noUpload:"Document numbers and files are not requested.", ceStatus:"C+E licence", cpcStatus:"Driver CPC / Code 95 / professional qualification", tachoStatus:"Digital tachograph driver card", adrStatus:"ADR (when relevant)",
       ceExperience:"Actual C+E driving experience", ceExperienceHelp:"Report hands-on practice, not the licence issue date.", equipmentAnswer:"Do you have experience with specific equipment?", equipment:"Equipment", equipmentHelp:"A tanker does not mean ADR; sea containers, BDF and hook-lift are separate.", cargo:"Cargo types", cargoHelp:"Cargo is stored separately from equipment and qualifications.", cargoRow:"Cargo", experienceLevel:"Independence level", noneEquipment:"No practical equipment experience", selectEquipment:"Select equipment", optionalHistory:"Employment history — optional", optionalHistoryCopy:"For the extended targeted CV. Employers are never included in the public preview.", addJob:"Add employment", employer:"Organisation", role:"Role", startMonth:"Start", endMonth:"End", taskSummary:"Equipment and tasks", remove:"Remove", training:"Willingness to train", trainingCopy:"Shown when a qualification or practical skill needs clarification.",
+      professionalOperations:"Professional operations — optional", professionalOperationsCopy:"Experience, training/authorisation and willingness are stored separately. This is self-declared: Roadline does not verify operating authority and does not request document numbers or scans.", operationExperience:"Experience", operationAuthorization:"Training / authorisation", operationWillingness:"Willingness to perform", operationsRow:"Professional operations", moffettDisclaimer:"For MOFFETT, required training or authorisation depends on the country, employer and equipment. Roadline does not verify operating authority.",
       workingLanguages:"Working languages", workingLanguagesHelp:"The interface language is not added automatically. Choose languages used with dispatch, warehouses and documents.", addLanguage:"Add language", level:"Level", baseCountry:"Preferred country / base", baseCity:"City or region (no exact address)", routes:"Preferred routes", routeRegions:"Route regions — optional", routeCountries:"Route countries — optional", geographyHelp:"These are work preferences, not citizenship or work authorisation.",
       rotation:"Work pattern", homeTime:"Home time", dayShift:"Day shifts", nightShift:"Night shifts", weekends:"Weekend work", overnights:"Nights away", availability:"Available to start", availabilityDate:"Exact date (public shows month only)", displayName:"Public card name", displayNameHelp:"An alias or short professional name. Do not enter a contact here.", cvName:"Name for targeted CV", contactType:"One selected contact channel", contactValue:"Contact", bestTime:"Preferred time / time zone", privateOnly:"These details stay private and appear only in the targeted CV.", reviewReady:"Professional profile is complete", reviewNotReady:"Professional profile is incomplete", contactOptional:"You can add a contact later; it is not needed for a draft or public preview.",
       profile:"Profile", documents:"Professional statuses", actualExperience:"Actual C+E experience", equipmentRow:"Equipment", workingLanguageRow:"Working languages", base:"Base", routeType:"Routes", conditions:"Work preferences", availabilityRow:"Availability", contact:"Contact", recipientRow:"Recipient", generated:"Generated", trainingRow:"Training", unknown:"Not provided", noData:"No data", publicUpdated:"Updated", sectionsSelected:"Sections", cvReady:"CV is ready to copy and print", cvNeedsContact:"Complete required profile fields and the selected contact", printHint:"System print will open; choose “Save as PDF”.",
@@ -71,6 +74,7 @@
       cvVariant:"Wariant CV", shortCv:"Krótkie CV", shortCvCopy:"Kompaktowe do szybkiej aplikacji, zwykle jedna strona A4.", detailedCv:"Szczegółowe CV", detailedCvCopy:"Wszystkie wybrane i uzupełnione informacje zawodowe.", includeContact:"Kontakt", cvLanguage:"Język CV", recipient:"Adresat (opcjonalnie)", recipientPlaceholder:"Nazwa firmy lub wakatu", sections:"Sekcje CV", qualifications:"Kwalifikacje", experience:"Doświadczenie", languages:"Języki", preferences:"Warunki", history:"Historia zatrudnienia", copyCv:"Kopiuj CV", printCv:"Drukuj / zapisz PDF", footerCopy:"Lokalny profil zawodowy. Bez przesyłania dokumentów.", saved:"Zapisano lokalnie", migrated:"Stara wersja robocza przeniesiona do CV 2.0", step:"Krok", of:"z", completeStep:"Odpowiedz na oznaczone pytania. „Nie wiem” jest poprawną odpowiedzią.", draftIncomplete:"Najpierw uzupełnij zawodową część profilu.", cvIncomplete:"Uzupełnij imię i dane kontaktowe wybrane dla tego CV.", copied:"Skopiowano", copyFailed:"Nie udało się skopiować", deleteConfirm:"Usunąć dane CV 2.0 i starą wersję roboczą z tego urządzenia?", deleted:"Wersję roboczą usunięto", previewReady:"Podgląd gotowy: kontakty i pracodawcy są wykluczeni.",
       profession:"Kierunek zawodowy", professionValue:"Kierowca samochodu ciężarowego C+E", status:"Status", country:"Kraj wydania", validUntil:"Ważne do", optionalDetails:"Opcjonalne dane dokumentu", cpcType:"Typ kwalifikacji", adrSpecialisations:"Specjalizacje ADR", noUpload:"Nie prosimy o numery ani pliki dokumentów.", ceStatus:"Prawo jazdy C+E", cpcStatus:"Kwalifikacja zawodowa / kod 95 / Driver CPC", tachoStatus:"Karta kierowcy do tachografu", adrStatus:"ADR (jeśli dotyczy)",
       ceExperience:"Rzeczywiste doświadczenie C+E", ceExperienceHelp:"Podaj praktykę, nie datę uzyskania prawa jazdy.", equipmentAnswer:"Masz doświadczenie z konkretnym sprzętem?", equipment:"Sprzęt", equipmentHelp:"Cysterna nie oznacza ADR; kontener morski, BDF i hakowiec są rozdzielone.", cargo:"Rodzaje ładunku", cargoHelp:"Ładunek jest zapisany osobno od sprzętu i kwalifikacji.", cargoRow:"Ładunki", experienceLevel:"Poziom samodzielności", noneEquipment:"Brak praktycznego doświadczenia", selectEquipment:"Wybierz sprzęt", optionalHistory:"Historia zatrudnienia — opcjonalnie", optionalHistoryCopy:"Do rozszerzonego CV dla adresata. Pracodawcy nigdy nie trafiają do publicznego podglądu.", addJob:"Dodaj zatrudnienie", employer:"Organizacja", role:"Rola", startMonth:"Początek", endMonth:"Koniec", taskSummary:"Sprzęt i zadania", remove:"Usuń", training:"Gotowość do nauki", trainingCopy:"Pokazywana, gdy kwalifikacja lub praktyka wymaga doprecyzowania.",
+      professionalOperations:"Operacje zawodowe — opcjonalnie", professionalOperationsCopy:"Doświadczenie, szkolenie/uprawnienie i gotowość są zapisywane osobno. To deklaracja kierowcy: Roadline nie potwierdza prawa do obsługi i nie prosi o numery ani skany dokumentów.", operationExperience:"Doświadczenie", operationAuthorization:"Szkolenie / uprawnienie", operationWillingness:"Gotowość do wykonania", operationsRow:"Operacje zawodowe", moffettDisclaimer:"W przypadku MOFFETT wymagane szkolenie lub uprawnienie zależy od kraju, pracodawcy i sprzętu. Roadline nie potwierdza prawa do obsługi.",
       workingLanguages:"Języki w pracy", workingLanguagesHelp:"Język interfejsu nie jest dodawany automatycznie. Wybierz języki do kontaktu z dyspozytorem, magazynem i dokumentami.", addLanguage:"Dodaj język", level:"Poziom", baseCountry:"Preferowany kraj / baza", baseCity:"Miasto lub region (bez dokładnego adresu)", routes:"Preferowane trasy", routeRegions:"Regiony tras — opcjonalnie", routeCountries:"Kraje tras — opcjonalnie", geographyHelp:"To preferencje pracy, nie obywatelstwo ani prawo do pracy.",
       rotation:"System pracy", homeTime:"Powroty do domu", dayShift:"Zmiany dzienne", nightShift:"Zmiany nocne", weekends:"Praca w weekendy", overnights:"Noclegi w trasie", availability:"Dostępność od", availabilityDate:"Dokładna data (publicznie tylko miesiąc)", displayName:"Nazwa publicznej karty", displayNameHelp:"Pseudonim lub krótka nazwa zawodowa. Nie wpisuj tu kontaktu.", cvName:"Imię do CV dla adresata", contactType:"Jeden wybrany kanał kontaktu", contactValue:"Kontakt", bestTime:"Dogodny czas / strefa czasowa", privateOnly:"Te dane pozostają prywatne i pojawiają się tylko w CV dla adresata.", reviewReady:"Część zawodowa jest kompletna", reviewNotReady:"Część zawodowa nie jest kompletna", contactOptional:"Kontakt można dodać później; nie jest potrzebny do wersji roboczej ani publicznego podglądu.",
       profile:"Profil", documents:"Statusy zawodowe", actualExperience:"Rzeczywiste doświadczenie C+E", equipmentRow:"Sprzęt", workingLanguageRow:"Języki w pracy", base:"Baza", routeType:"Trasy", conditions:"Warunki pracy", availabilityRow:"Dostępność", contact:"Kontakt", recipientRow:"Adresat", generated:"Utworzono", trainingRow:"Gotowość do szkolenia", unknown:"Nie podano", noData:"Brak danych", publicUpdated:"Aktualne na", sectionsSelected:"Sekcje", cvReady:"CV jest gotowe do kopiowania i druku", cvNeedsContact:"Uzupełnij wymagane pola profilu i wybrany kontakt", printHint:"Otworzy się druk systemowy; wybierz „Zapisz jako PDF”.",
@@ -88,6 +92,20 @@
     equipment:{ tautliner:{ru:"Тент / штора",uk:"Тент / штора",en:"Tautliner / curtain",pl:"Plandeka"}, reefer:{ru:"Рефрижератор",uk:"Рефрижератор",en:"Reefer",pl:"Chłodnia"}, sea_container:{ru:"Морской контейнер",uk:"Морський контейнер",en:"Sea container",pl:"Kontener morski"}, bdf:{ru:"BDF / Wechselbrücke",uk:"BDF / Wechselbrücke",en:"BDF / swap body",pl:"BDF / nadwozie wymienne"}, hook_lift:{ru:"Hook-lift / крюковой",uk:"Hook-lift / гаковий",en:"Hook-lift",pl:"Hakowiec"}, tanker:{ru:"Цистерна",uk:"Цистерна",en:"Tanker",pl:"Cysterna"}, silo:{ru:"Силос",uk:"Силос",en:"Silo",pl:"Silos"}, car_carrier:{ru:"Автовоз",uk:"Автовоз",en:"Car carrier",pl:"Autotransporter"}, low_bed:{ru:"Низкорамник",uk:"Низькорамний",en:"Low-bed",pl:"Niskopodwozie"}, walking_floor:{ru:"Подвижный пол",uk:"Рухома підлога",en:"Walking floor",pl:"Ruchoma podłoga"} },
     cargo:{ general:{ru:"Генеральный груз",uk:"Генеральний вантаж",en:"General freight",pl:"Ładunek ogólny"}, refrigerated:{ru:"Температурный груз",uk:"Температурний вантаж",en:"Temperature-controlled",pl:"Ładunek chłodniczy"}, food_liquid:{ru:"Пищевая жидкость",uk:"Харчова рідина",en:"Food-grade liquid",pl:"Płyn spożywczy"}, dangerous_goods:{ru:"Опасный груз",uk:"Небезпечний вантаж",en:"Dangerous goods",pl:"Towary niebezpieczne"}, vehicles:{ru:"Автомобили",uk:"Автомобілі",en:"Vehicles",pl:"Pojazdy"}, dry_bulk:{ru:"Сыпучий груз",uk:"Сипучий вантаж",en:"Dry bulk",pl:"Ładunek sypki"} },
     level:{ unknown:{ru:"Нужно уточнить",uk:"Потрібно уточнити",en:"Needs clarification",pl:"Do ustalenia"}, learning:{ru:"Учусь",uk:"Навчаюся",en:"Learning",pl:"Uczę się"}, assisted:{ru:"С наставником",uk:"З наставником",en:"With support",pl:"Z pomocą"}, independent:{ru:"Самостоятельно",uk:"Самостійно",en:"Independent",pl:"Samodzielnie"} },
+    operation:{
+      manual_loading_unloading:{ru:"Ручная погрузка / разгрузка",uk:"Ручне завантаження / розвантаження",en:"Manual loading / unloading",pl:"Ręczny załadunek / rozładunek"},
+      manual_pallet_jack:{ru:"Ручная гидравлическая тележка (рохля)",uk:"Ручний гідравлічний візок",en:"Manual pallet jack",pl:"Paleciak / ręczny wózek paletowy"},
+      truck_mounted_forklift:{ru:"Погрузчик на грузовике (MOFFETT)",uk:"Навісний автонавантажувач (MOFFETT)",en:"Truck-mounted forklift (MOFFETT)",pl:"Wózek widłowy montowany na samochodzie (MOFFETT)"}
+    },
+    operationExperience:{
+      "":{ru:"Не указано",uk:"Не вказано",en:"Not provided",pl:"Nie podano"}, none:{ru:"Нет опыта",uk:"Немає досвіду",en:"No experience",pl:"Brak doświadczenia"}, learning:{ru:"Учусь",uk:"Навчаюся",en:"Learning",pl:"Uczę się"}, assisted:{ru:"С помощью",uk:"З допомогою",en:"With support",pl:"Z pomocą"}, independent:{ru:"Самостоятельно",uk:"Самостійно",en:"Independently",pl:"Samodzielnie"}
+    },
+    authorization:{
+      "":{ru:"Не указано",uk:"Не вказано",en:"Not provided",pl:"Nie podano"}, held:{ru:"Есть",uk:"Є",en:"Held",pl:"Mam"}, pending:{ru:"Оформляю",uk:"Оформлюю",en:"In progress",pl:"W trakcie"}, absent:{ru:"Нет",uk:"Немає",en:"None",pl:"Brak"}, unknown:{ru:"Не знаю",uk:"Не знаю",en:"Unknown",pl:"Nie wiem"}
+    },
+    willingness:{
+      "":{ru:"Не указано",uk:"Не вказано",en:"Not provided",pl:"Nie podano"}, yes:{ru:"Да",uk:"Так",en:"Yes",pl:"Tak"}, negotiable:{ru:"Обсуждается",uk:"Обговорюється",en:"Negotiable",pl:"Do ustalenia"}, no:{ru:"Нет",uk:"Ні",en:"No",pl:"Nie"}
+    },
     language:{ ru:{ru:"Русский",uk:"Російська",en:"Russian",pl:"Rosyjski"}, uk:{ru:"Украинский",uk:"Українська",en:"Ukrainian",pl:"Ukraiński"}, pl:{ru:"Польский",uk:"Польська",en:"Polish",pl:"Polski"}, en:{ru:"Английский",uk:"Англійська",en:"English",pl:"Angielski"}, de:{ru:"Немецкий",uk:"Німецька",en:"German",pl:"Niemiecki"}, nl:{ru:"Нидерландский",uk:"Нідерландська",en:"Dutch",pl:"Niderlandzki"}, fr:{ru:"Французский",uk:"Французька",en:"French",pl:"Francuski"} },
     languageLevel:{ basic:{ru:"Базовый",uk:"Базовий",en:"Basic",pl:"Podstawowy"}, operational:{ru:"Рабочий",uk:"Робочий",en:"Operational",pl:"Roboczy"}, confident:{ru:"Уверенный",uk:"Впевнений",en:"Confident",pl:"Swobodny"}, native:{ru:"Родной",uk:"Рідний",en:"Native",pl:"Ojczysty"} },
     country:{ ZZ:{ru:"Открыт к предложениям",uk:"Відкритий до пропозицій",en:"Open to offers",pl:"Otwarty na oferty"}, PL:{ru:"Польша",uk:"Польща",en:"Poland",pl:"Polska"}, DE:{ru:"Германия",uk:"Німеччина",en:"Germany",pl:"Niemcy"}, NL:{ru:"Нидерланды",uk:"Нідерланди",en:"Netherlands",pl:"Niderlandy"}, BE:{ru:"Бельгия",uk:"Бельгія",en:"Belgium",pl:"Belgia"}, FR:{ru:"Франция",uk:"Франція",en:"France",pl:"Francja"}, GB:{ru:"Великобритания",uk:"Велика Британія",en:"United Kingdom",pl:"Wielka Brytania"}, ES:{ru:"Испания",uk:"Іспанія",en:"Spain",pl:"Hiszpania"}, IT:{ru:"Италия",uk:"Італія",en:"Italy",pl:"Włochy"}, CZ:{ru:"Чехия",uk:"Чехія",en:"Czechia",pl:"Czechy"} },
@@ -430,6 +448,60 @@
       }
     }
 
+    const operationsSection = node("section", "subsection operations-section");
+    operationsSection.append(
+      node("h3", "", t("professionalOperations")),
+      node("p", "", t("professionalOperationsCopy"))
+    );
+    const operationsList = node("div", "operations-list");
+    state.profile.experience.operations.forEach(operation=>{
+      const card = node("div", "operation-card");
+      card.appendChild(node("strong", "operation-name", valueLabel("operation", operation.code)));
+      if(operation.code === "truck_mounted_forklift"){
+        card.appendChild(node("p", "operation-help", t("moffettDisclaimer")));
+      }
+      const fields = node("div", "operation-fields");
+      const experienceSelect = makeSelect(
+        `operation-experience-${operation.code}`,
+        ["", "none", "learning", "assisted", "independent"].map(value=>({value,label:valueLabel("operationExperience",value)})),
+        operation.experience,
+        false
+      );
+      experienceSelect.addEventListener("change", ()=>update(profile=>{
+        const target = profile.experience.operations.find(item=>item.code === operation.code);
+        if(target) target.experience = experienceSelect.value;
+      }));
+      fields.appendChild(makeField(t("operationExperience"), experienceSelect));
+
+      const authorizationSelect = makeSelect(
+        `operation-authorization-${operation.code}`,
+        ["", "held", "pending", "absent", "unknown"].map(value=>({value,label:valueLabel("authorization",value)})),
+        operation.authorization,
+        false
+      );
+      authorizationSelect.addEventListener("change", ()=>update(profile=>{
+        const target = profile.experience.operations.find(item=>item.code === operation.code);
+        if(target) target.authorization = authorizationSelect.value;
+      }));
+      fields.appendChild(makeField(t("operationAuthorization"), authorizationSelect));
+
+      const willingnessSelect = makeSelect(
+        `operation-willingness-${operation.code}`,
+        ["", "yes", "negotiable", "no"].map(value=>({value,label:valueLabel("willingness",value)})),
+        operation.willingness,
+        false
+      );
+      willingnessSelect.addEventListener("change", ()=>update(profile=>{
+        const target = profile.experience.operations.find(item=>item.code === operation.code);
+        if(target) target.willingness = willingnessSelect.value;
+      }));
+      fields.appendChild(makeField(t("operationWillingness"), willingnessSelect));
+      card.appendChild(fields);
+      operationsList.appendChild(card);
+    });
+    operationsSection.appendChild(operationsList);
+    container.appendChild(operationsSection);
+
     const needsTraining = state.profile.qualifications.adr.status !== "valid" ||
       [...state.profile.experience.equipment, ...state.profile.experience.cargo].some(item=>item.level !== "independent");
     if(needsTraining){
@@ -655,6 +727,29 @@
     publicSections(dto,locale).forEach(section=>renderSection(grid,section.title,section.rows));
   }
 
+  function cvOperationRows(profile, locale, mode){
+    if(mode === "short"){
+      const value = model.getAddressedOperationFacts(profile,"short").map(operation=>{
+        const parts = [
+          operation.experience ? `${t("operationExperience",locale)}: ${valueLabel("operationExperience",operation.experience,locale)}` : "",
+          operation.authorization ? `${t("operationAuthorization",locale)}: ${valueLabel("authorization",operation.authorization,locale)}` : "",
+          operation.willingness ? `${t("operationWillingness",locale)}: ${valueLabel("willingness",operation.willingness,locale)}` : ""
+        ].filter(Boolean);
+        return `${valueLabel("operation",operation.code,locale)} — ${parts.join(" · ")}`;
+      }).join("; ");
+      return [{key:t("operationsRow",locale),value}];
+    }
+    const fieldLabels = {
+      experience:["operationExperience","operationExperience"],
+      authorization:["operationAuthorization","authorization"],
+      willingness:["operationWillingness","willingness"]
+    };
+    return model.getAddressedOperationFacts(profile,"detailed").map(fact=>({
+      key:`${valueLabel("operation",fact.code,locale)} · ${t(fieldLabels[fact.field][0],locale)}`,
+      value:valueLabel(fieldLabels[fact.field][1],fact.value,locale)
+    }));
+  }
+
   function cvSections(profile, locale, mode){
     const q = profile.qualifications;
     const equipment = profile.experience.equipment.map(item=>`${valueLabel("equipment",item.code,locale)} — ${valueLabel("level",item.level,locale)}`).join("; ");
@@ -670,6 +765,7 @@
       ["nightShift",profile.preferences.shifts.night],
       ["weekends",profile.preferences.shifts.weekends]
     ].filter(([,value])=>value).map(([key,value])=>`${t(key,locale)}: ${valueLabel("pref",value,locale)}`);
+    const operationRows = cvOperationRows(profile,locale,mode);
     const qualificationRows = [
       {code:"ce",key:"ceStatus",value:q.ce},
       {code:"cpc",key:"cpcStatus",value:q.cpc},
@@ -695,7 +791,7 @@
         ];
     return [
       {id:"qualifications",title:t("qualifications",locale),rows:qualificationRows},
-      {id:"experience",title:t("experience",locale),rows:[{key:t("actualExperience",locale),value:profile.experience.ceRange ? valueLabel("experience",profile.experience.ceRange,locale) : ""},{key:t("equipmentRow",locale),value:equipment},{key:t("cargoRow",locale),value:cargo}]},
+      {id:"experience",title:t("experience",locale),rows:[{key:t("actualExperience",locale),value:profile.experience.ceRange ? valueLabel("experience",profile.experience.ceRange,locale) : ""},{key:t("equipmentRow",locale),value:equipment},{key:t("cargoRow",locale),value:cargo},...operationRows]},
       {id:"languages",title:t("languages",locale),rows:[{key:t("workingLanguageRow",locale),value:languages}]},
       {id:"preferences",title:t("preferences",locale),rows:preferenceRows},
       {id:"history",title:t("history",locale),history:profile.experience.employmentHistory.filter(entry=>entry.employer || entry.role || entry.startMonth || entry.endMonth || entry.summary)},
