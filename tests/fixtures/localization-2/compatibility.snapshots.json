@@ -1,0 +1,81 @@
+{
+  "v1Migration": {
+    "schemaVersion": 2,
+    "locale": "pl",
+    "privateName": "Fixture Driver",
+    "contactType": "phone",
+    "ceRange": "1_2y",
+    "equipment": [
+      {"code": "sea_container", "level": "unknown"},
+      {"code": "tanker", "level": "unknown"}
+    ],
+    "routeCountries": ["PL", "DE"],
+    "routeRegions": ["benelux", "europe"],
+    "rotation": "3_1",
+    "operations": [
+      {"code": "manual_loading_unloading", "experience": "", "authorization": "", "willingness": ""},
+      {"code": "manual_pallet_jack", "experience": "", "authorization": "", "willingness": ""},
+      {"code": "truck_mounted_forklift", "experience": "", "authorization": "", "willingness": ""}
+    ]
+  },
+  "legacySingleCvVariant": {
+    "active": "detailed",
+    "short": {
+      "mode": "short",
+      "locale": "pl",
+      "recipient": "",
+      "sections": ["qualifications", "experience", "languages", "contact"]
+    },
+    "detailed": {
+      "mode": "detailed",
+      "locale": "pl",
+      "recipient": "Example Carrier",
+      "sections": ["qualifications", "history", "contact"]
+    }
+  },
+  "dualCvVariantsEmptySections": {
+    "uiLocale": "ru",
+    "active": "detailed",
+    "short": {"mode": "short", "locale": "pl", "recipient": "Short Example", "sections": []},
+    "detailed": {"mode": "detailed", "locale": "uk", "recipient": "Detailed Example", "sections": []}
+  },
+  "operations": {
+    "short": [
+      {"code": "manual_loading_unloading", "experience": "assisted", "authorization": "absent", "willingness": "yes"},
+      {"code": "manual_pallet_jack", "experience": "independent", "authorization": "held", "willingness": "negotiable"},
+      {"code": "truck_mounted_forklift", "experience": "learning", "authorization": "pending", "willingness": "no"}
+    ],
+    "detailed": [
+      {"code": "manual_loading_unloading", "field": "experience", "value": "assisted"},
+      {"code": "manual_loading_unloading", "field": "authorization", "value": "absent"},
+      {"code": "manual_loading_unloading", "field": "willingness", "value": "yes"},
+      {"code": "manual_pallet_jack", "field": "experience", "value": "independent"},
+      {"code": "manual_pallet_jack", "field": "authorization", "value": "held"},
+      {"code": "manual_pallet_jack", "field": "willingness", "value": "negotiable"},
+      {"code": "truck_mounted_forklift", "field": "experience", "value": "learning"},
+      {"code": "truck_mounted_forklift", "field": "authorization", "value": "pending"},
+      {"code": "truck_mounted_forklift", "field": "willingness", "value": "no"}
+    ]
+  },
+  "addressedValidation": {
+    "valid": {"valid": true, "errors": []},
+    "incompleteWithValidContact": {
+      "valid": false,
+      "errors": ["qualification_cpc", "qualification_tachograph", "experience_range", "equipment_answer", "working_languages", "base_country", "route_types", "rotation", "home_time", "shifts", "overnights", "availability"]
+    }
+  },
+  "longTextLimits": {
+    "displayName": 40,
+    "cvName": 80,
+    "bestTime": 80,
+    "baseCity": 80,
+    "employer": 80,
+    "role": 80,
+    "summary": 240,
+    "recipient": 100
+  },
+  "publicAvailabilityMonth": {
+    "beforeShareRoundTrip": {"type": "date", "period": "2027-01"},
+    "afterShareRoundTripKnownDeviation": {"type": "date", "period": ""}
+  }
+}

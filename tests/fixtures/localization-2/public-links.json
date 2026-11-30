@@ -1,0 +1,41 @@
+{
+  "fixtureSet": "localization-2-public-links",
+  "links": [
+    {
+      "name": "v1-without-lang",
+      "version": 1,
+      "lang": null,
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjoxLCJhbnN3ZXJzIjp7IndvcmtUeXBlIjoiaW50bCIsImV4cGVyaWVuY2UiOiIxLTMiLCJ0cmFpbGVycyI6WyJ0YXV0bGluZXIiXSwicmVnaW9ucyI6WyJQTCIsIkRFIl0sInNjaGVkdWxlIjoiMy8xIiwiZG9jdW1lbnRzIjpbImNvZGU5NSIsImNhcmQiXSwic3RhdHVzRVUiOiJldUNpdGl6ZW4iLCJjb250YWN0TmFtZSI6IkZpeHR1cmUgRHJpdmVyIiwiY29udGFjdFBob25lIjoiKzEgMjAyIDU1NSAwMTAwIn19#public-profile"
+    },
+    {
+      "name": "v1-with-lang",
+      "version": 1,
+      "lang": "pl",
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjoxLCJhbnN3ZXJzIjp7IndvcmtUeXBlIjoiaW50bCIsImV4cGVyaWVuY2UiOiIxLTMiLCJ0cmFpbGVycyI6WyJ0YXV0bGluZXIiXSwicmVnaW9ucyI6WyJQTCIsIkRFIl0sInNjaGVkdWxlIjoiMy8xIiwiZG9jdW1lbnRzIjpbImNvZGU5NSIsImNhcmQiXSwic3RhdHVzRVUiOiJldUNpdGl6ZW4iLCJjb250YWN0TmFtZSI6IkZpeHR1cmUgRHJpdmVyIiwiY29udGFjdFBob25lIjoiKzEgMjAyIDU1NSAwMTAwIn19&lang=pl#public-profile"
+    },
+    {
+      "name": "v2-without-lang",
+      "version": 2,
+      "lang": null,
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjoyLCJhbnN3ZXJzIjp7IndvcmtUeXBlIjoiaW50bCIsImV4cGVyaWVuY2UiOiIxLTMiLCJ0cmFpbGVycyI6WyJ0YXV0bGluZXIiXSwicmVnaW9ucyI6WyJQTCIsIkRFIl0sInNjaGVkdWxlIjoiMy8xIiwiZG9jdW1lbnRzIjpbImNvZGU5NSIsImNhcmQiXSwic3RhdHVzRVUiOiJldUNpdGl6ZW4iLCJjb250YWN0TmFtZSI6IkZpeHR1cmUgRHJpdmVyIiwiY29udGFjdFBob25lIjoiKzEgMjAyIDU1NSAwMTAwIn19#public-profile"
+    },
+    {
+      "name": "v2-with-lang",
+      "version": 2,
+      "lang": "pl",
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjoyLCJhbnN3ZXJzIjp7IndvcmtUeXBlIjoiaW50bCIsImV4cGVyaWVuY2UiOiIxLTMiLCJ0cmFpbGVycyI6WyJ0YXV0bGluZXIiXSwicmVnaW9ucyI6WyJQTCIsIkRFIl0sInNjaGVkdWxlIjoiMy8xIiwiZG9jdW1lbnRzIjpbImNvZGU5NSIsImNhcmQiXSwic3RhdHVzRVUiOiJldUNpdGl6ZW4iLCJjb250YWN0TmFtZSI6IkZpeHR1cmUgRHJpdmVyIiwiY29udGFjdFBob25lIjoiKzEgMjAyIDU1NSAwMTAwIn19&lang=pl#public-profile"
+    },
+    {
+      "name": "v3-without-lang",
+      "version": 3,
+      "lang": null,
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjozLCJwdWJsaWNQcm9maWxlIjp7InB1YmxpY1Byb2ZpbGVWZXJzaW9uIjoxLCJwcm9mZXNzaW9uQ29kZSI6InRydWNrX2RyaXZlcl9jZSIsImRpc3BsYXlOYW1lIjoiRml4dHVyZSBEcml2ZXIiLCJ1cGRhdGVkT24iOiIyMDI2LTExLTI5IiwicXVhbGlmaWNhdGlvbnMiOnsiY2UiOnsic3RhdHVzIjoidmFsaWQifSwiY3BjIjp7InN0YXR1cyI6InZhbGlkIiwiY3BjVHlwZSI6ImV1X2NvZGVfOTUifSwidGFjaG9ncmFwaCI6eyJzdGF0dXMiOiJ2YWxpZCJ9LCJhZHIiOnsic3RhdHVzIjoiYWJzZW50Iiwic3BlY2lhbGlzYXRpb25zIjpbXX19LCJleHBlcmllbmNlIjp7ImNlUmFuZ2UiOiIxXzJ5IiwiZXF1aXBtZW50IjpbeyJjb2RlIjoidGF1dGxpbmVyIiwibGV2ZWwiOiJpbmRlcGVuZGVudCJ9XSwiY2FyZ28iOltdfSwid29ya2luZ0xhbmd1YWdlcyI6W3siY29kZSI6ImVuIiwibGV2ZWwiOiJvcGVyYXRpb25hbCJ9XSwicmVnaW9uIjp7ImNvdW50cnkiOiJQTCIsImNpdHkiOiJTYW1wbGUgUmVnaW9uIn0sInJvdXRlcyI6eyJ0eXBlcyI6WyJpbnRlcm5hdGlvbmFsIl0sImNvdW50cmllcyI6WyJERSJdLCJyZWdpb25zIjpbImV1cm9wZSJdfSwicHJlZmVyZW5jZXMiOnsicm90YXRpb24iOiIzXzEiLCJob21lVGltZSI6InJvdGF0aW9uIiwic2hpZnRzIjp7ImRheSI6ImFjY2VwdGVkIiwibmlnaHQiOiJuZWdvdGlhYmxlIiwid2Vla2VuZHMiOiJuZWdvdGlhYmxlIn0sIm92ZXJuaWdodHMiOiIzXzUiLCJhdmFpbGFiaWxpdHkiOnsidHlwZSI6ImRhdGUiLCJwZXJpb2QiOiIyMDI3LTAxIn19LCJ0cmFpbmluZyI6W119fQ#public-profile"
+    },
+    {
+      "name": "v3-with-lang",
+      "version": 3,
+      "lang": "uk",
+      "url": "https://roadline.pl/cv/?profile=eyJ2IjozLCJwdWJsaWNQcm9maWxlIjp7InB1YmxpY1Byb2ZpbGVWZXJzaW9uIjoxLCJwcm9mZXNzaW9uQ29kZSI6InRydWNrX2RyaXZlcl9jZSIsImRpc3BsYXlOYW1lIjoiRml4dHVyZSBEcml2ZXIiLCJ1cGRhdGVkT24iOiIyMDI2LTExLTI5IiwicXVhbGlmaWNhdGlvbnMiOnsiY2UiOnsic3RhdHVzIjoidmFsaWQifSwiY3BjIjp7InN0YXR1cyI6InZhbGlkIiwiY3BjVHlwZSI6ImV1X2NvZGVfOTUifSwidGFjaG9ncmFwaCI6eyJzdGF0dXMiOiJ2YWxpZCJ9LCJhZHIiOnsic3RhdHVzIjoiYWJzZW50Iiwic3BlY2lhbGlzYXRpb25zIjpbXX19LCJleHBlcmllbmNlIjp7ImNlUmFuZ2UiOiIxXzJ5IiwiZXF1aXBtZW50IjpbeyJjb2RlIjoidGF1dGxpbmVyIiwibGV2ZWwiOiJpbmRlcGVuZGVudCJ9XSwiY2FyZ28iOltdfSwid29ya2luZ0xhbmd1YWdlcyI6W3siY29kZSI6ImVuIiwibGV2ZWwiOiJvcGVyYXRpb25hbCJ9XSwicmVnaW9uIjp7ImNvdW50cnkiOiJQTCIsImNpdHkiOiJTYW1wbGUgUmVnaW9uIn0sInJvdXRlcyI6eyJ0eXBlcyI6WyJpbnRlcm5hdGlvbmFsIl0sImNvdW50cmllcyI6WyJERSJdLCJyZWdpb25zIjpbImV1cm9wZSJdfSwicHJlZmVyZW5jZXMiOnsicm90YXRpb24iOiIzXzEiLCJob21lVGltZSI6InJvdGF0aW9uIiwic2hpZnRzIjp7ImRheSI6ImFjY2VwdGVkIiwibmlnaHQiOiJuZWdvdGlhYmxlIiwid2Vla2VuZHMiOiJuZWdvdGlhYmxlIn0sIm92ZXJuaWdodHMiOiIzXzUiLCJhdmFpbGFiaWxpdHkiOnsidHlwZSI6ImRhdGUiLCJwZXJpb2QiOiIyMDI3LTAxIn19LCJ0cmFpbmluZyI6W119fQ&lang=uk#public-profile"
+    }
+  ]
+}
