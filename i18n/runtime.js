@@ -268,13 +268,20 @@
       if(!localeEntry || localeEntry.enabled[surface] !== true){
         throw runtimeError("LOCALE_NOT_AVAILABLE", `Locale ${locale} is not enabled on ${surface}.`);
       }
-      if(namespaceEntry.legal && !legalApproval(contract, legalRequest)){
-        throw runtimeError("LEGAL_NOT_APPROVED", "The requested legal text is not approved.");
+      let approval = null;
+      if(namespaceEntry.legal){
+        if(!legalRequest || legalRequest.locale !== locale){
+          throw runtimeError("LEGAL_LOCALE_MISMATCH", "The legal request locale must exactly match the catalog locale.");
+        }
+        approval = legalApproval(contract, legalRequest);
+        if(!approval) throw runtimeError("LEGAL_NOT_APPROVED", "The requested legal text is not approved.");
       }
       const path = localeEntry.catalogs[namespace];
       if(!path) throw runtimeError("CATALOG_NOT_REGISTERED", `No fixed catalog path exists for ${locale}/${namespace}.`);
       const url = fixedSameOriginUrl(path, baseUrl);
-      const cacheKey = `${release}|${locale}|${namespace}`;
+      const cacheKey = JSON.stringify(namespaceEntry.legal
+        ? [release, locale, namespace, approval.jurisdiction, approval.revision]
+        : [release, locale, namespace]);
       if(cache.has(cacheKey)) return cache.get(cacheKey);
       if(pending.has(cacheKey)) return pending.get(cacheKey);
 
@@ -311,6 +318,82 @@
       }
     }
 
+    function packageNamespaces(surface, requestedNamespaces){
+      if(requestedNamespaces !== undefined && !Array.isArray(requestedNamespaces)){
+        throw runtimeError("INVALID_CATALOG_PACKAGE", "Catalog package namespaces must be an array.");
+      }
+      const required = contract.bundles && contract.bundles[surface];
+      if(["cv", "public"].includes(surface) && !Array.isArray(required)){
+        throw runtimeError("INVALID_PACKAGE_CONTRACT", `The ${surface} surface has no required catalog bundle.`);
+      }
+      const namespaces = [...new Set([...(required || []), ...(requestedNamespaces || [])])];
+      if(namespaces.length === 0) throw runtimeError("EMPTY_CATALOG_PACKAGE", "A catalog package must include at least one namespace.");
+      for(const namespace of namespaces){
+        const entry = namespaceContract(namespace, surface);
+        if(entry.legal) throw runtimeError("LEGAL_PACKAGE_NOT_ALLOWED", "Legal catalogs must be loaded through an exact approved request.");
+      }
+      return namespaces;
+    }
+
+    function incompletePackageError(surface, locale, failures){
+      const error = runtimeError(
+        "CATALOG_PACKAGE_INCOMPLETE",
+        `A complete ${surface} catalog package could not be loaded in ${locale}.`,
+        failures[failures.length - 1]
+      );
+      error.failures = failures.map(failure=>failure && failure.code ? failure.code : "UNKNOWN_ERROR");
+      return error;
+    }
+
+    async function loadCatalogPackage(request){
+      const input = request || {};
+      const surface = input.surface;
+      const namespaces = packageNamespaces(surface, input.namespaces);
+      const requestedLocale = matchLocale(input.locale, registry, surface);
+      const normalizedRequest = normalizeLocale(input.locale, registry);
+      const fallbackLocale = matchLocale(registry.defaultLocale, registry, surface);
+      const locale = requestedLocale || fallbackLocale;
+      if(!locale || !fallbackLocale) throw runtimeError("NO_FALLBACK_LOCALE", `No locale is enabled for ${surface}.`);
+
+      async function loadCompletePackage(packageLocale){
+        const loaded = await Promise.all(namespaces.map(namespace=>fetchCatalog(packageLocale, namespace, surface, null)));
+        if(loaded.some(item=>item.locale !== packageLocale)){
+          throw runtimeError("CATALOG_LANGUAGE_MISMATCH", `The ${surface} package contains mixed catalog locales.`);
+        }
+        return Object.freeze(Object.fromEntries(loaded.map(item=>[item.namespace, item.messages])));
+      }
+
+      try{
+        const catalogs = await loadCompletePackage(locale);
+        return Object.freeze({
+          locale,
+          requestedLocale:normalizedRequest,
+          namespaces:Object.freeze([...namespaces]),
+          catalogs,
+          complete:true,
+          fallback:locale !== requestedLocale,
+          fallbackReason:locale !== requestedLocale ? "LOCALE_NOT_AVAILABLE" : null
+        });
+      }catch(requestedError){
+        const canFallback = input.allowFallback !== false && locale !== fallbackLocale;
+        if(!canFallback) throw incompletePackageError(surface, locale, [requestedError]);
+        try{
+          const catalogs = await loadCompletePackage(fallbackLocale);
+          return Object.freeze({
+            locale:fallbackLocale,
+            requestedLocale:normalizedRequest,
+            namespaces:Object.freeze([...namespaces]),
+            catalogs,
+            complete:true,
+            fallback:true,
+            fallbackReason:requestedError.code || "CATALOG_PACKAGE_ERROR"
+          });
+        }catch(fallbackError){
+          throw incompletePackageError(surface, fallbackLocale, [requestedError, fallbackError]);
+        }
+      }
+    }
+
     async function loadNamespace(request){
       const input = request || {};
       namespaceContract(input.namespace, input.surface);
@@ -341,21 +424,31 @@
         stored:input.stored,
         navigatorLocales:input.navigatorLocales
       });
-      const namespaces = [...new Set(input.namespaces || [])];
       try{
-        const loaded = await Promise.all(namespaces.map(namespace=>loadNamespace({
+        const loadedPackage = await loadCatalogPackage({
           locale:resolution.locale,
           surface,
-          namespace,
+          namespaces:input.namespaces,
           allowFallback:input.allowFallback
-        })));
+        });
         const stale = latestChoices.get(surface) !== sequence;
-        const catalogs = Object.fromEntries(loaded.map(item=>[item.namespace, item.messages]));
-        const result = {resolution, catalogs, stale};
+        const effectiveResolution = {
+          ...resolution,
+          locale:loadedPackage.locale,
+          catalogFallback:loadedPackage.fallback,
+          catalogFallbackReason:loadedPackage.fallbackReason
+        };
+        const result = {
+          resolution:effectiveResolution,
+          catalogs:loadedPackage.catalogs,
+          packageLocale:loadedPackage.locale,
+          complete:true,
+          stale
+        };
         if(!stale && typeof input.onReady === "function") input.onReady(result);
         return result;
       }catch(error){
-        if(latestChoices.get(surface) !== sequence) return {resolution, catalogs:{}, stale:true, error};
+        if(latestChoices.get(surface) !== sequence) return {resolution, catalogs:{}, complete:false, stale:true, error};
         throw error;
       }
     }
@@ -365,6 +458,7 @@
       contract,
       resolveLocale(request){ return resolveLocaleChoice({...request, registry}); },
       loadNamespace,
+      loadCatalogPackage,
       loadLatestChoice,
       formatMessage,
       format(messages, key, values){

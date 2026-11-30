@@ -48,6 +48,16 @@
       "legal": true
     }
   },
+  "bundles": {
+    "cv": [
+      "common",
+      "cv"
+    ],
+    "public": [
+      "common",
+      "public"
+    ]
+  },
   "legalPolicy": {
     "enabled": false,
     "approvals": []

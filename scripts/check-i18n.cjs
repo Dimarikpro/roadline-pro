@@ -204,6 +204,26 @@ function validateContract(contract, registry){
     if(namespace.legal && surfaces.length > 0) throw validationError(`legal namespace ${name} cannot be enabled on a general surface`);
   }
 
+  if(!isPlainObject(contract.bundles)) throw validationError("catalog contract must define surface bundles");
+  for(const requiredSurface of ["cv", "public"]){
+    if(!Array.isArray(contract.bundles[requiredSurface])){
+      throw validationError(`catalog contract must define the ${requiredSurface} bundle`);
+    }
+  }
+  for(const [surface, namespaces] of Object.entries(contract.bundles)){
+    if(!registry.surfaces.includes(surface)) throw validationError(`catalog bundle has unknown surface ${surface}`);
+    uniqueStrings(namespaces, `bundle ${surface}`);
+    if(namespaces.length === 0) throw validationError(`bundle ${surface} cannot be empty`);
+    for(const namespaceName of namespaces){
+      const namespace = contract.namespaces[namespaceName];
+      if(!namespace) throw validationError(`bundle ${surface} has unknown namespace ${namespaceName}`);
+      if(namespace.legal) throw validationError(`bundle ${surface} cannot include legal namespace ${namespaceName}`);
+      if(!namespace.surfaces.includes(surface)){
+        throw validationError(`namespace ${namespaceName} is not allowed in the ${surface} bundle`);
+      }
+    }
+  }
+
   const policy = contract.legalPolicy;
   if(!isPlainObject(policy) || typeof policy.enabled !== "boolean" || !Array.isArray(policy.approvals)){
     throw validationError("legalPolicy must contain enabled and approvals");

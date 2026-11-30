@@ -155,6 +155,53 @@ test("network failure falls back to EN without caching the failure", async ()=>{
   ]);
 });
 
+test("CV and public bundles fall back atomically and never expose partial mixed-language exports", async ()=>{
+  const requests = [];
+  const instance = runtime(async url=>{
+    requests.push(new URL(url).pathname);
+    if(url.includes("/pl/cv.json") || url.includes("/pl/public.json")) return response(null, 503);
+    const locale = url.includes("/pl/") ? "pl" : "en";
+    const namespace = url.match(/\/([^/]+)\.json$/)[1];
+    return response({identity:`${locale}-${namespace}`});
+  });
+
+  for(const [surface, namespace] of [["cv", "cv"], ["public", "public"]]){
+    let ready;
+    const result = await instance.loadLatestChoice({
+      surface,
+      explicit:"pl",
+      namespaces:[namespace],
+      onReady:value=>{ ready = value; }
+    });
+    assert.equal(result.complete, true);
+    assert.equal(result.packageLocale, "en");
+    assert.equal(result.resolution.locale, "en");
+    assert.equal(result.resolution.catalogFallback, true);
+    assert.equal(result.catalogs.common.identity, "en-common");
+    assert.equal(result.catalogs[namespace].identity, `en-${namespace}`);
+    assert.equal(Object.values(result.catalogs).some(messages=>messages.identity.startsWith("pl-")), false);
+    assert.equal(ready, result, "only the complete single-language package becomes export-ready");
+  }
+  assert.ok(requests.includes("/i18n/catalogs/pl/common.json"));
+  assert.ok(requests.includes("/i18n/catalogs/en/common.json"));
+
+  let exportReady = false;
+  const incomplete = runtime(async url=>{
+    if(url.endsWith("/common.json")) return response({identity:url.includes("/pl/") ? "pl-common" : "en-common"});
+    return response(null, 503);
+  });
+  await assert.rejects(
+    incomplete.loadLatestChoice({
+      surface:"cv",
+      explicit:"pl",
+      namespaces:["cv"],
+      onReady:()=>{ exportReady = true; }
+    }),
+    error=>error.code === "CATALOG_PACKAGE_INCOMPLETE" && error.failures.length === 2
+  );
+  assert.equal(exportReady, false, "an incomplete requested and fallback package cannot enable export");
+});
+
 test("rapid locale switching exposes only the latest choice as current", async ()=>{
   let releasePolish;
   const polishHeld = new Promise(resolve=>{ releasePolish = resolve; });
@@ -209,6 +256,63 @@ test("legal catalogs remain fail-closed without an exact enabled approval", asyn
     }),
     error=>error.code === "LEGAL_NOT_APPROVED"
   );
+});
+
+test("legal cache and request deduplication are isolated by locale, jurisdiction and approved revision", async ()=>{
+  const legalRegistry = clone(registry);
+  legalRegistry.locales.en.catalogs.legal = "./catalogs/en/legal.json";
+  legalRegistry.locales.pl.catalogs.legal = "./catalogs/pl/legal.json";
+  const legalContract = clone(contract);
+  legalContract.legalPolicy.enabled = true;
+  legalContract.legalPolicy.approvals = [
+    {locale:"en", jurisdiction:"PL", revision:"2026-11-30.1", enabled:true},
+    {locale:"en", jurisdiction:"PL", revision:"2026-11-30.2", enabled:true},
+    {locale:"en", jurisdiction:"DE", revision:"2026-11-30.1", enabled:true},
+    {locale:"pl", jurisdiction:"PL", revision:"2026-11-30.1", enabled:true}
+  ];
+  const payloads = [
+    {meta:{locale:"en", jurisdiction:"PL", revision:"2026-11-30.1"}, messages:{text:"EN PL r1"}},
+    {meta:{locale:"en", jurisdiction:"PL", revision:"2026-11-30.2"}, messages:{text:"EN PL r2"}},
+    {meta:{locale:"en", jurisdiction:"DE", revision:"2026-11-30.1"}, messages:{text:"EN DE r1"}},
+    {meta:{locale:"pl", jurisdiction:"PL", revision:"2026-11-30.1"}, messages:{text:"PL PL r1"}}
+  ];
+  let fetchCount = 0;
+  const instance = runtime(async ()=>response(payloads[fetchCount++]), {
+    registry:legalRegistry,
+    contract:legalContract
+  });
+  async function load(locale, jurisdiction, revision){
+    return instance.loadNamespace({
+      locale,
+      surface:"ui",
+      namespace:"legal",
+      legal:{locale, jurisdiction, revision}
+    });
+  }
+
+  assert.equal((await load("en", "PL", "2026-11-30.1")).messages.text, "EN PL r1");
+  assert.equal((await load("en", "PL", "2026-11-30.2")).messages.text, "EN PL r2");
+  assert.equal((await load("en", "DE", "2026-11-30.1")).messages.text, "EN DE r1");
+  assert.equal((await load("pl", "PL", "2026-11-30.1")).messages.text, "PL PL r1");
+  assert.equal(fetchCount, 4, "each exact approved tuple has its own cache entry");
+
+  assert.equal((await load("en", "PL", "2026-11-30.1")).messages.text, "EN PL r1");
+  assert.equal((await load("en", "PL", "2026-11-30.2")).messages.text, "EN PL r2");
+  assert.equal((await load("en", "DE", "2026-11-30.1")).messages.text, "EN DE r1");
+  assert.equal((await load("pl", "PL", "2026-11-30.1")).messages.text, "PL PL r1");
+  assert.equal(fetchCount, 4, "only the same tuple may reuse a legal catalog");
+
+  await assert.rejects(load("en", "PL", "2026-11-30.3"), error=>error.code === "LEGAL_NOT_APPROVED");
+  await assert.rejects(
+    instance.loadNamespace({
+      locale:"en",
+      surface:"ui",
+      namespace:"legal",
+      legal:{locale:"pl", jurisdiction:"PL", revision:"2026-11-30.1"}
+    }),
+    error=>error.code === "LEGAL_LOCALE_MISMATCH"
+  );
+  assert.equal(fetchCount, 4, "unapproved or mismatched legal requests fail before network access");
 });
 
 test("bootstrap requests only the two fixed configuration files", async ()=>{

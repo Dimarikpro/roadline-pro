@@ -18,4 +18,6 @@ Legal catalogs are fail-closed. They require an exact locale, jurisdiction and r
 
 Locale resolution evaluates an explicit choice, stored preference and browser preferences in that order, then falls back to EN. An unavailable stored locale is reported through `preserveStoredPreference`; consumers must not overwrite that stored value merely because the locale is temporarily unavailable on a surface.
 
-Catalog requests use only paths already present in the registry and namespaces present in the contract. Cache and in-flight request keys include release, locale and namespace. `loadLatestChoice` marks superseded results as stale and calls `onReady` only for the latest choice.
+Catalog requests use only paths already present in the registry and namespaces present in the contract. General cache and in-flight request keys include release, locale and namespace. Legal keys additionally include the exact approved jurisdiction and revision, so one approved legal tuple can never satisfy another.
+
+CV and public-profile bundles are declared in `catalog-contract.json`. `loadCatalogPackage` loads every required namespace in one locale. If one requested-locale namespace fails, the whole bundle is retried in EN; if the full EN bundle also cannot load, the call fails without returning partial catalogs. `loadLatestChoice` uses this atomic loader, marks superseded results as stale and calls `onReady` only for a complete latest bundle.
