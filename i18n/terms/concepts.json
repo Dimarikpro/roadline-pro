@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "groups": {
+    "status": [
+      {
+        "code": "valid",
+        "id": "status.valid"
+      },
+      {
+        "code": "expired",
+        "id": "status.expired"
+      },
+      {
+        "code": "pending",
+        "id": "status.pending"
+      },
+      {
+        "code": "absent",
+        "id": "status.absent"
+      },
+      {
+        "code": "unknown",
+        "id": "status.unknown"
+      },
+      {
+        "code": "",
+        "id": "status.unspecified"
+      }
+    ],
+    "cpc": [
+      {
+        "code": "eu_code_95",
+        "id": "cpc.eu_code_95"
+      },
+      {
+        "code": "uk_national",
+        "id": "cpc.uk_national"
+      },
+      {
+        "code": "uk_international",
+        "id": "cpc.uk_international"
+      },
+      {
+        "code": "other",
+        "id": "cpc.other"
+      },
+      {
+        "code": "unknown",
+        "id": "cpc.unknown"
+      }
+    ],
+    "adr": [
+      {
+        "code": "base",
+        "id": "adr.base"
+      },
+      {
+        "code": "tank",
+        "id": "adr.tank"
+      },
+      {
+        "code": "class_1",
+        "id": "adr.class_1"
+      },
+      {
+        "code": "class_7",
+        "id": "adr.class_7"
+      }
+    ],
+    "experience": [
+      {
+        "code": "none",
+        "id": "experience.none"
+      },
+      {
+        "code": "lt_6m",
+        "id": "experience.lt_6m"
+      },
+      {
+        "code": "6_12m",
+        "id": "experience.6_12m"
+      },
+      {
+        "code": "1_2y",
+        "id": "experience.1_2y"
+      },
+      {
+        "code": "2_5y",
+        "id": "experience.2_5y"
+      },
+      {
+        "code": "5y_plus",
+        "id": "experience.5y_plus"
+      },
+      {
+        "code": "unknown",
+        "id": "experience.unknown"
+      }
+    ],
+    "equipment": [
+      {
+        "code": "tautliner",
+        "id": "equipment.tautliner"
+      },
+      {
+        "code": "reefer",
+        "id": "equipment.reefer"
+      },
+      {
+        "code": "sea_container",
+        "id": "equipment.sea_container"
+      },
+      {
+        "code": "bdf",
+        "id": "equipment.bdf"
+      },
+      {
+        "code": "hook_lift",
+        "id": "equipment.hook_lift"
+      },
+      {
+        "code": "tanker",
+        "id": "equipment.tanker"
+      },
+      {
+        "code": "silo",
+        "id": "equipment.silo"
+      },
+      {
+        "code": "car_carrier",
+        "id": "equipment.car_carrier"
+      },
+      {
+        "code": "low_bed",
+        "id": "equipment.low_bed"
+      },
+      {
+        "code": "walking_floor",
+        "id": "equipment.walking_floor"
+      }
+    ],
+    "cargo": [
+      {
+        "code": "general",
+        "id": "cargo.general"
+      },
+      {
+        "code": "refrigerated",
+        "id": "cargo.refrigerated"
+      },
+      {
+        "code": "food_liquid",
+        "id": "cargo.food_liquid"
+      },
+      {
+        "code": "dangerous_goods",
+        "id": "cargo.dangerous_goods"
+      },
+      {
+        "code": "vehicles",
+        "id": "cargo.vehicles"
+      },
+      {
+        "code": "dry_bulk",
+        "id": "cargo.dry_bulk"
+      }
+    ],
+    "level": [
+      {
+        "code": "unknown",
+        "id": "level.unknown"
+      },
+      {
+        "code": "learning",
+        "id": "level.learning"
+      },
+      {
+        "code": "assisted",
+        "id": "level.assisted"
+      },
+      {
+        "code": "independent",
+        "id": "level.independent"
+      }
+    ],
+    "operation": [
+      {
+        "code": "manual_loading_unloading",
+        "id": "operation.manual_loading_unloading"
+      },
+      {
+        "code": "manual_pallet_jack",
+        "id": "operation.manual_pallet_jack"
+      },
+      {
+        "code": "truck_mounted_forklift",
+        "id": "operation.truck_mounted_forklift"
+      }
+    ],
+    "operationExperience": [
+      {
+        "code": "",
+        "id": "operationExperience.unspecified"
+      },
+      {
+        "code": "none",
+        "id": "operationExperience.none"
+      },
+      {
+        "code": "learning",
+        "id": "operationExperience.learning"
+      },
+      {
+        "code": "assisted",
+        "id": "operationExperience.assisted"
+      },
+      {
+        "code": "independent",
+        "id": "operationExperience.independent"
+      }
+    ],
+    "authorization": [
+      {
+        "code": "",
+        "id": "authorization.unspecified"
+      },
+      {
+        "code": "held",
+        "id": "authorization.held"
+      },
+      {
+        "code": "pending",
+        "id": "authorization.pending"
+      },
+      {
+        "code": "absent",
+        "id": "authorization.absent"
+      },
+      {
+        "code": "unknown",
+        "id": "authorization.unknown"
+      }
+    ],
+    "willingness": [
+      {
+        "code": "",
+        "id": "willingness.unspecified"
+      },
+      {
+        "code": "yes",
+        "id": "willingness.yes"
+      },
+      {
+        "code": "negotiable",
+        "id": "willingness.negotiable"
+      },
+      {
+        "code": "no",
+        "id": "willingness.no"
+      }
+    ],
+    "language": [
+      {
+        "code": "ru",
+        "id": "language.ru"
+      },
+      {
+        "code": "uk",
+        "id": "language.uk"
+      },
+      {
+        "code": "pl",
+        "id": "language.pl"
+      },
+      {
+        "code": "en",
+        "id": "language.en"
+      },
+      {
+        "code": "de",
+        "id": "language.de"
+      },
+      {
+        "code": "nl",
+        "id": "language.nl"
+      },
+      {
+        "code": "fr",
+        "id": "language.fr"
+      }
+    ],
+    "languageLevel": [
+      {
+        "code": "basic",
+        "id": "languageLevel.basic"
+      },
+      {
+        "code": "operational",
+        "id": "languageLevel.operational"
+      },
+      {
+        "code": "confident",
+        "id": "languageLevel.confident"
+      },
+      {
+        "code": "native",
+        "id": "languageLevel.native"
+      }
+    ],
+    "country": [
+      {
+        "code": "ZZ",
+        "id": "country.ZZ"
+      },
+      {
+        "code": "PL",
+        "id": "country.PL"
+      },
+      {
+        "code": "DE",
+        "id": "country.DE"
+      },
+      {
+        "code": "NL",
+        "id": "country.NL"
+      },
+      {
+        "code": "BE",
+        "id": "country.BE"
+      },
+      {
+        "code": "FR",
+        "id": "country.FR"
+      },
+      {
+        "code": "GB",
+        "id": "country.GB"
+      },
+      {
+        "code": "ES",
+        "id": "country.ES"
+      },
+      {
+        "code": "IT",
+        "id": "country.IT"
+      },
+      {
+        "code": "CZ",
+        "id": "country.CZ"
+      }
+    ],
+    "route": [
+      {
+        "code": "local",
+        "id": "route.local"
+      },
+      {
+        "code": "domestic",
+        "id": "route.domestic"
+      },
+      {
+        "code": "international",
+        "id": "route.international"
+      },
+      {
+        "code": "any",
+        "id": "route.any"
+      }
+    ],
+    "routeRegion": [
+      {
+        "code": "benelux",
+        "id": "routeRegion.benelux"
+      },
+      {
+        "code": "scandinavia",
+        "id": "routeRegion.scandinavia"
+      },
+      {
+        "code": "europe",
+        "id": "routeRegion.europe"
+      }
+    ],
+    "rotation": [
+      {
+        "code": "daily",
+        "id": "rotation.daily"
+      },
+      {
+        "code": "weekends",
+        "id": "rotation.weekends"
+      },
+      {
+        "code": "2_2",
+        "id": "rotation.2_2"
+      },
+      {
+        "code": "3_1",
+        "id": "rotation.3_1"
+      },
+      {
+        "code": "4_1",
+        "id": "rotation.4_1"
+      },
+      {
+        "code": "negotiable",
+        "id": "rotation.negotiable"
+      },
+      {
+        "code": "unknown",
+        "id": "rotation.unknown"
+      }
+    ],
+    "homeTime": [
+      {
+        "code": "daily",
+        "id": "homeTime.daily"
+      },
+      {
+        "code": "weekly",
+        "id": "homeTime.weekly"
+      },
+      {
+        "code": "rotation",
+        "id": "homeTime.rotation"
+      },
+      {
+        "code": "negotiable",
+        "id": "homeTime.negotiable"
+      },
+      {
+        "code": "unknown",
+        "id": "homeTime.unknown"
+      }
+    ],
+    "pref": [
+      {
+        "code": "accepted",
+        "id": "pref.accepted"
+      },
+      {
+        "code": "negotiable",
+        "id": "pref.negotiable"
+      },
+      {
+        "code": "excluded",
+        "id": "pref.excluded"
+      },
+      {
+        "code": "",
+        "id": "pref.unspecified"
+      }
+    ],
+    "overnight": [
+      {
+        "code": "none",
+        "id": "overnight.none"
+      },
+      {
+        "code": "1_2",
+        "id": "overnight.1_2"
+      },
+      {
+        "code": "3_5",
+        "id": "overnight.3_5"
+      },
+      {
+        "code": "longer",
+        "id": "overnight.longer"
+      },
+      {
+        "code": "negotiable",
+        "id": "overnight.negotiable"
+      },
+      {
+        "code": "unknown",
+        "id": "overnight.unknown"
+      }
+    ],
+    "availability": [
+      {
+        "code": "now",
+        "id": "availability.now"
+      },
+      {
+        "code": "2_weeks",
+        "id": "availability.2_weeks"
+      },
+      {
+        "code": "4_weeks",
+        "id": "availability.4_weeks"
+      },
+      {
+        "code": "date",
+        "id": "availability.date"
+      },
+      {
+        "code": "not_looking",
+        "id": "availability.not_looking"
+      },
+      {
+        "code": "unknown",
+        "id": "availability.unknown"
+      }
+    ],
+    "contact": [
+      {
+        "code": "phone",
+        "id": "contact.phone"
+      },
+      {
+        "code": "email",
+        "id": "contact.email"
+      },
+      {
+        "code": "messenger",
+        "id": "contact.messenger"
+      }
+    ],
+    "training": [
+      {
+        "code": "adr",
+        "id": "training.adr"
+      },
+      {
+        "code": "equipment",
+        "id": "training.equipment"
+      },
+      {
+        "code": "routes",
+        "id": "training.routes"
+      }
+    ]
+  }
+}

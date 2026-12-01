@@ -4,75 +4,52 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const appSource = fs.readFileSync(path.join(root, "cv", "cv.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "cv", "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "cv", "cv.css"), "utf8");
+const contract = JSON.parse(fs.readFileSync(path.join(root, "i18n", "catalog-contract.json"), "utf8"));
+const concepts = JSON.parse(fs.readFileSync(path.join(root, "i18n", "terms", "concepts.json"), "utf8"));
+const locales = ["ru", "pl", "en", "uk"];
 
-function objectLiteralAfter(marker){
-  const markerIndex = appSource.indexOf(marker);
-  assert.notEqual(markerIndex, -1, `${marker} is present`);
-  const start = appSource.indexOf("{", markerIndex + marker.length);
-  let depth = 0;
-  let quote = "";
-  let escaped = false;
-  for(let index = start; index < appSource.length; index += 1){
-    const char = appSource[index];
-    if(quote){
-      if(escaped) escaped = false;
-      else if(char === "\\") escaped = true;
-      else if(char === quote) quote = "";
-      continue;
-    }
-    if(char === "\"" || char === "'" || char === "`"){
-      quote = char;
-      continue;
-    }
-    if(char === "{") depth += 1;
-    if(char === "}"){
-      depth -= 1;
-      if(depth === 0) return appSource.slice(start, index + 1);
-    }
-  }
-  throw new Error(`unterminated object after ${marker}`);
+function catalog(locale, namespace){
+  return JSON.parse(fs.readFileSync(path.join(root, "i18n", "catalogs", locale, `${namespace}.json`), "utf8"));
 }
 
-test("RU, UK, EN and PL dictionaries have the same complete UI key set", ()=>{
-  const text = vm.runInNewContext(`(${objectLiteralAfter("const TEXT =")})`, Object.create(null));
-  assert.deepEqual(Object.keys(text).sort(), ["en", "pl", "ru", "uk"]);
-  const expected = Object.keys(text.en).sort();
-  for(const locale of ["ru", "uk", "en", "pl"]){
-    assert.deepEqual(Object.keys(text[locale]).sort(), expected, `${locale} UI keys differ from EN`);
-    for(const key of expected) assert.notEqual(text[locale][key], "", `${locale}.${key} is empty`);
+test("RU, UK, EN and PL catalogs have the exact contracted key sets", ()=>{
+  for(const namespace of ["common", "cv", "public", "terms"]){
+    const expected = [...contract.namespaces[namespace].requiredKeys].sort();
+    for(const locale of locales){
+      const messages = catalog(locale, namespace);
+      assert.deepEqual(Object.keys(messages).sort(), expected, `${locale}/${namespace} keys differ from contract`);
+      for(const key of expected) assert.equal(typeof messages[key], "string", `${locale}/${namespace}:${key} is a string`);
+    }
   }
 });
 
-test("every professional value label is translated in all four locales", ()=>{
-  const labels = vm.runInNewContext(`(${objectLiteralAfter("const VALUE_LABELS =")})`, Object.create(null));
-  for(const [group, entries] of Object.entries(labels)){
-    for(const [code, translations] of Object.entries(entries)){
-      assert.deepEqual(Object.keys(translations).sort(), ["en", "pl", "ru", "uk"], `${group}.${code} locale set`);
-      for(const locale of ["ru", "uk", "en", "pl"]){
-        assert.equal(typeof translations[locale], "string");
-        assert.ok(translations[locale].length > 0, `${group}.${code}.${locale} is empty`);
-      }
+test("every semantic professional concept has a label in all four catalogs", ()=>{
+  const ids = Object.values(concepts.groups).flat().map(entry=>entry.id).sort();
+  assert.deepEqual(ids, [...contract.namespaces.terms.requiredKeys].sort());
+  for(const locale of locales){
+    const terms = catalog(locale, "terms");
+    for(const id of ids){
+      assert.equal(typeof terms[id], "string");
+      assert.ok(terms[id].length > 0, `${locale}:${id} is empty`);
     }
   }
 });
 
 test("professional operations use neutral codes, localized terminology and the MOFFETT caution", ()=>{
-  const text = vm.runInNewContext(`(${objectLiteralAfter("const TEXT =")})`, Object.create(null));
-  const labels = vm.runInNewContext(`(${objectLiteralAfter("const VALUE_LABELS =")})`, Object.create(null));
-  assert.deepEqual(Object.keys(labels.operation), ["manual_loading_unloading", "manual_pallet_jack", "truck_mounted_forklift"]);
-  assert.match(labels.operation.manual_pallet_jack.ru,/рохля/iu);
-  assert.match(labels.operation.manual_pallet_jack.pl,/paleciak.*ręczny wózek paletowy/iu);
-  assert.equal(labels.operation.manual_pallet_jack.en,"Manual pallet jack");
-  assert.doesNotMatch(labels.operation.manual_pallet_jack.uk,/рохля/iu);
-  for(const locale of ["ru","uk","en","pl"]){
-    assert.match(text[locale].moffettDisclaimer,/MOFFETT/u);
-    assert.ok(text[locale].professionalOperationsCopy.length > 80);
+  assert.deepEqual(concepts.groups.operation.map(entry=>entry.code), ["manual_loading_unloading", "manual_pallet_jack", "truck_mounted_forklift"]);
+  assert.match(catalog("ru", "terms")["operation.manual_pallet_jack"],/рохля/iu);
+  assert.match(catalog("pl", "terms")["operation.manual_pallet_jack"],/paleciak.*ręczny wózek paletowy/iu);
+  assert.equal(catalog("en", "terms")["operation.manual_pallet_jack"],"Manual pallet jack");
+  assert.doesNotMatch(catalog("uk", "terms")["operation.manual_pallet_jack"],/рохля/iu);
+  for(const locale of locales){
+    const common = catalog(locale, "common");
+    assert.match(common.moffettDisclaimer,/MOFFETT/u);
+    assert.ok(common.professionalOperationsCopy.length > 80);
   }
 });
 
@@ -87,7 +64,27 @@ test("addressed CV renders compact short and non-empty detailed operation facts 
 test("HTML exposes all four UI languages and privacy-safe shared-page defaults", ()=>{
   for(const locale of ["ru", "uk", "en", "pl"]) assert.match(html, new RegExp(`<option value="${locale}"`));
   assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.ok(html.indexOf("catalog-bundles.js") < html.indexOf("catalog-bridge.js"), "catalog data loads before its bridge");
+  assert.ok(html.indexOf("catalog-bridge.js") < html.indexOf("cv.js"), "catalog bridge loads before the UI application");
   assert.ok(html.indexOf("cv-model.js") < html.indexOf("cv.js"), "model loads before the UI application");
+});
+
+test("static and dynamic translation lookups are covered without using translated keys as model codes", ()=>{
+  const messageKeys = new Set(["common", "cv", "public"].flatMap(namespace=>contract.namespaces[namespace].requiredKeys));
+  const htmlKeys = [...html.matchAll(/data-i18n(?:-placeholder|-aria-label)?="([^"]+)"/g)].map(match=>match[1]);
+  const literalKeys = [...appSource.matchAll(/\bt\("([^"]+)"/g)].map(match=>match[1]);
+  for(const key of [...htmlKeys, ...literalKeys]) assert.ok(messageKeys.has(key), `catalog covers ${key}`);
+  for(const prefix of ["stepNames", "stepTitles", "stepIntros"]){
+    for(let index = 0; index < 6; index += 1) assert.ok(messageKeys.has(`${prefix}.${index}`));
+  }
+  for(const key of ["qualifications", "experience", "languages", "preferences", "history", "contact", "dayShift", "nightShift", "weekends", "ceStatus", "cpcStatus", "tachoStatus", "adrStatus"]){
+    assert.ok(messageKeys.has(key), `dynamic key ${key} is contracted`);
+  }
+  for(const group of [...appSource.matchAll(/valueLabel\("([^"]+)"/g)].map(match=>match[1])){
+    assert.ok(concepts.groups[group], `concept registry covers dynamic group ${group}`);
+  }
+  assert.doesNotMatch(appSource, /Object\.keys\([^\n]*(?:terms|VALUE_LABELS|catalog)/);
+  assert.doesNotMatch(appSource, /\bTEXT\b|\bVALUE_LABELS\b/);
 });
 
 test("public preview has independent RU, PL, EN and UA language controls in editor and shared modes", ()=>{

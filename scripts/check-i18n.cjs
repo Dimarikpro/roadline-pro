@@ -3,6 +3,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const bundleBuilder = require("./build-i18n-bundle.cjs");
 
 const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
 const HTML_TEMPLATE = /<\/?[A-Za-z][^>]*>/;
@@ -175,6 +176,7 @@ function validateContract(contract, registry){
   if(!isPlainObject(contract.catalogPolicy) || typeof contract.catalogPolicy.required !== "boolean"){
     throw validationError("catalogPolicy.required must be a boolean");
   }
+  uniqueStrings(contract.catalogPolicy.requiredNamespaces, "catalogPolicy.requiredNamespaces");
   if(typeof contract.catalogPolicy.transition !== "string" || !contract.catalogPolicy.transition.trim()){
     throw validationError("catalogPolicy.transition must document the missing-catalog policy");
   }
@@ -191,6 +193,11 @@ function validateContract(contract, registry){
     }
     uniqueStrings(namespace.requiredKeys, `namespace ${name}.requiredKeys`);
     if(!isPlainObject(namespace.placeholders)) throw validationError(`namespace ${name}.placeholders must be an object`);
+    const requiredKeySet = new Set(namespace.requiredKeys);
+    if(Object.keys(namespace.placeholders).length !== requiredKeySet.size ||
+      Object.keys(namespace.placeholders).some(key=>!requiredKeySet.has(key))){
+      throw validationError(`namespace ${name}.placeholders must list every and only required key`);
+    }
     for(const [key, placeholders] of Object.entries(namespace.placeholders)){
       if(!key) throw validationError(`namespace ${name} has an empty message key`);
       uniqueStrings(placeholders, `namespace ${name}.placeholders.${key}`);
@@ -202,6 +209,11 @@ function validateContract(contract, registry){
     }
     if(typeof namespace.legal !== "boolean") throw validationError(`namespace ${name}.legal must be a boolean`);
     if(namespace.legal && surfaces.length > 0) throw validationError(`legal namespace ${name} cannot be enabled on a general surface`);
+  }
+  for(const namespace of contract.catalogPolicy.requiredNamespaces){
+    if(!contract.namespaces[namespace] || contract.namespaces[namespace].legal){
+      throw validationError(`catalogPolicy requires unknown or legal namespace ${namespace}`);
+    }
   }
 
   if(!isPlainObject(contract.bundles)) throw validationError("catalog contract must define surface bundles");
@@ -365,12 +377,41 @@ function validateCatalog(catalog, registration, contract, filePath){
   }
   for(const [key, message] of Object.entries(messages)){
     if(!key) throw validationError(`${filePath}: empty message key`);
+    if(!namespace.requiredKeys.includes(key)) throw validationError(`${filePath}: unexpected key ${key}`);
     const actual = placeholders(message, `${filePath}:${key}`);
     const expected = [...(namespace.placeholders[key] || [])].sort();
     if(actual.length !== expected.length || actual.some((name, index)=>name !== expected[index])){
       throw validationError(`${filePath}:${key} has missing or extra placeholders (expected ${expected.join(", ") || "none"})`);
     }
   }
+}
+
+function validateConcepts(concepts, contract){
+  if(!isPlainObject(concepts) || concepts.schemaVersion !== 1 || !isPlainObject(concepts.groups)){
+    throw validationError("i18n/terms/concepts.json must define schemaVersion 1 and groups");
+  }
+  const allIds = new Set();
+  for(const [group, entries] of Object.entries(concepts.groups)){
+    if(!/^[a-z][A-Za-z0-9]*$/.test(group) || !Array.isArray(entries) || entries.length === 0){
+      throw validationError(`concept group ${group} must be a non-empty array`);
+    }
+    const codes = new Set();
+    for(const entry of entries){
+      if(!isPlainObject(entry) || typeof entry.code !== "string" || typeof entry.id !== "string" || !entry.id){
+        throw validationError(`concept group ${group} has an invalid entry`);
+      }
+      if(codes.has(entry.code)) throw validationError(`concept group ${group} has duplicate code ${entry.code}`);
+      if(allIds.has(entry.id)) throw validationError(`duplicate semantic concept id ${entry.id}`);
+      if(!entry.id.startsWith(`${group}.`)) throw validationError(`concept id ${entry.id} must be scoped to ${group}`);
+      codes.add(entry.code);
+      allIds.add(entry.id);
+    }
+  }
+  const termKeys = new Set(contract.namespaces.terms.requiredKeys);
+  if(allIds.size !== termKeys.size || [...allIds].some(id=>!termKeys.has(id))){
+    throw validationError("terms contract keys must exactly match semantic concept ids");
+  }
+  return {groups:Object.keys(concepts.groups).length, concepts:allIds.size};
 }
 
 function walkJsonFiles(directory){
@@ -392,6 +433,7 @@ function validateRepository(rootDirectory){
   const contract = readStrictJson(contractPath);
   validateContract(contract, registry);
   const registrations = validateRegistry(registry, contract, root);
+  const conceptSummary = validateConcepts(readStrictJson(path.join(root, "i18n", "terms", "concepts.json")), contract);
 
   const catalogRoot = path.join(root, "i18n", "catalogs");
   const files = walkJsonFiles(catalogRoot);
@@ -404,17 +446,21 @@ function validateRepository(rootDirectory){
   for(const [filePath, registration] of registrations){
     if(!fs.existsSync(filePath)){
       missing += 1;
-      if(contract.catalogPolicy.required && Object.values(registry.locales[registration.locale].enabled).some(Boolean)){
+      const required = contract.catalogPolicy.required || contract.catalogPolicy.requiredNamespaces.includes(registration.namespace);
+      if(required && Object.values(registry.locales[registration.locale].enabled).some(Boolean)){
         throw validationError(`${filePath}: required registered catalog is missing`);
       }
     }
   }
+  if(!bundleBuilder.verifyBundle(root)) throw validationError("i18n/catalog-bundles.js is stale or missing");
   return {
     locales:Object.keys(registry.locales).length,
     enabledLocales:Object.values(registry.locales).filter(locale=>Object.values(locale.enabled).some(Boolean)).length,
     registeredCatalogs:registrations.size,
     validatedCatalogs:files.length,
-    transitionalMissingCatalogs:missing
+    transitionalMissingCatalogs:missing,
+    conceptGroups:conceptSummary.groups,
+    concepts:conceptSummary.concepts
   };
 }
 
@@ -424,7 +470,8 @@ if(require.main === module){
     const summary = validateRepository(root);
     process.stdout.write(
       `i18n validation passed: ${summary.locales} locales, ${summary.enabledLocales} enabled, ` +
-      `${summary.validatedCatalogs} catalogs present, ${summary.transitionalMissingCatalogs} deferred to Task 03.\n`
+      `${summary.validatedCatalogs} catalogs present, ${summary.concepts} concepts in ${summary.conceptGroups} groups, ` +
+      `${summary.transitionalMissingCatalogs} future catalogs deferred.\n`
     );
   }catch(error){
     process.stderr.write(`i18n validation failed: ${error.message}\n`);
@@ -438,5 +485,6 @@ module.exports = {
   validateContract,
   validateRegistry,
   validateCatalog,
+  validateConcepts,
   validateRepository
 };

@@ -1,0 +1,23 @@
+{
+  "privateCv": "CV dla adresata",
+  "cvVariant": "Wariant CV",
+  "shortCv": "Krótkie CV",
+  "shortCvCopy": "Kompaktowe do szybkiej aplikacji, zwykle jedna strona A4.",
+  "detailedCv": "Szczegółowe CV",
+  "detailedCvCopy": "Wszystkie wybrane i uzupełnione informacje zawodowe.",
+  "includeContact": "Kontakt",
+  "cvLanguage": "Język CV",
+  "recipient": "Adresat (opcjonalnie)",
+  "recipientPlaceholder": "Nazwa firmy lub wakatu",
+  "sections": "Sekcje CV",
+  "copyCv": "Kopiuj CV",
+  "printCv": "Drukuj / zapisz PDF",
+  "cvIncomplete": "Uzupełnij imię i dane kontaktowe wybrane dla tego CV.",
+  "operationsRow": "Operacje zawodowe",
+  "recipientRow": "Adresat",
+  "generated": "Utworzono",
+  "sectionsSelected": "Sekcje",
+  "cvReady": "CV jest gotowe do kopiowania i druku",
+  "cvNeedsContact": "Uzupełnij wymagane pola profilu i wybrany kontakt",
+  "printHint": "Otworzy się druk systemowy; wybierz „Zapisz jako PDF”."
+}

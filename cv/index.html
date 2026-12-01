@@ -11,7 +11,7 @@
 <body>
   <header class="site-header no-print">
     <div class="shell header-row">
-      <a class="brand" href="#top" aria-label="Roadline CV 2.0">
+      <a class="brand" href="#top" aria-label="Roadline CV 2.0" data-i18n-aria-label="brandLabel">
         <span class="brand-mark" aria-hidden="true">R</span>
         <span><strong>Roadline CV</strong><small>Professional driver profile</small></span>
       </a>
@@ -19,7 +19,7 @@
         <span class="save-state" id="saveState" role="status"></span>
         <label class="language-picker">
           <span class="sr-only" data-i18n="language">Language</span>
-          <select id="langSelect" aria-label="Language">
+          <select id="langSelect" aria-label="Language" data-i18n-aria-label="language">
             <option value="ru">RU</option>
             <option value="uk">UK</option>
             <option value="en">EN</option>
@@ -87,7 +87,7 @@
     <div id="editorView">
       <section class="builder-section no-print" id="builder">
         <div class="shell builder-layout">
-          <aside class="step-nav" aria-label="Profile steps">
+          <aside class="step-nav" aria-label="Profile steps" data-i18n-aria-label="profileStepsAria">
             <p class="eyebrow" data-i18n="profileProgress">ПРОФИЛЬ</p>
             <ol id="stepList"></ol>
             <div class="draft-note">
@@ -129,7 +129,7 @@
             <button class="text-button danger" id="deleteDraftBtn" type="button" data-i18n="deleteDraft">Удалить черновик</button>
           </div>
 
-          <div class="output-tabs" role="tablist" aria-label="Output type">
+          <div class="output-tabs" role="tablist" aria-label="Output type" data-i18n-aria-label="outputTypeAria">
             <button class="output-tab active" id="publicTab" type="button" role="tab" aria-selected="true" aria-controls="publicPanel" data-i18n="publicProfile">Публичный preview</button>
             <button class="output-tab" id="cvTab" type="button" role="tab" aria-selected="false" aria-controls="cvPanel" data-i18n="privateCv">Адресное CV</button>
           </div>
@@ -235,6 +235,8 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../i18n/catalog-bundles.js"></script>
+  <script src="../i18n/catalog-bridge.js"></script>
   <script src="./cv-model.js"></script>
   <script src="./cv.js"></script>
 </body>
