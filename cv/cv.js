@@ -3,6 +3,8 @@
 
   const model = globalThis.RoadlineCVModel;
   if(!model) throw new Error("RoadlineCVModel is required");
+  const lifecycle = globalThis.RoadlineCVState;
+  if(!lifecycle) throw new Error("RoadlineCVState is required");
 
   const PROFILE_KEY = "roadline_cv_profile_v2";
   const LEGACY_KEY = "roadline_cv_answers_v1";
@@ -17,23 +19,6 @@
   const catalogs = globalThis.RoadlineCatalogBridge;
   if(!catalogs) throw new Error("Roadline localization catalogs must load before cv.js.");
 
-  function detectLocale(){
-    const saved = localStorage.getItem(LANG_KEY);
-    if(LOCALES.includes(saved)) return saved;
-    const raw = (navigator.language || "en").toLowerCase();
-    if(raw.startsWith("ru")) return "ru";
-    if(raw.startsWith("uk")) return "uk";
-    if(raw.startsWith("pl")) return "pl";
-    return "en";
-  }
-
-  function detectPublicLocale(fallback){
-    const requested = new URL(location.href).searchParams.get(PUBLIC_LANG_PARAM);
-    if(LOCALES.includes(requested)) return requested;
-    const saved = localStorage.getItem(PUBLIC_LANG_KEY);
-    return LOCALES.includes(saved) ? saved : fallback;
-  }
-
   function t(key, locale = state.lang){ return catalogs.message(locale, key); }
   function valueLabel(group, code, locale = state.lang){ return catalogs.term(locale, group, code); }
   function node(tag, className, text){
@@ -45,17 +30,16 @@
   function option(value, label){ const item = document.createElement("option"); item.value = value; item.textContent = label; return item; }
 
   let migrationNotice = false;
-  function loadProfile(locale){
+  function loadProfile(locale, storage){
     try{
-      const raw = localStorage.getItem(PROFILE_KEY);
+      const raw = lifecycle.safeGet(storage, PROFILE_KEY);
       if(raw){
         const profile = model.sanitizeProfile(JSON.parse(raw), {locale});
-        const legacy = localStorage.getItem(LEGACY_KEY);
+        const legacy = lifecycle.safeGet(storage, LEGACY_KEY);
         if(!profile.migration && legacy){
           try{
             const restored = model.backfillLegacyMigration(profile, JSON.parse(legacy), {locale});
-            localStorage.setItem(PROFILE_KEY, JSON.stringify(restored));
-            migrationNotice = true;
+            migrationNotice = lifecycle.safeSet(storage, PROFILE_KEY, JSON.stringify(restored));
             return restored;
           }catch(error){ return profile; }
         }
@@ -63,43 +47,50 @@
       }
     }catch(error){ /* use a clean profile */ }
     try{
-      const legacy = localStorage.getItem(LEGACY_KEY);
+      const legacy = lifecycle.safeGet(storage, LEGACY_KEY);
       if(legacy){
         const migrated = model.migrateLegacyAnswers(JSON.parse(legacy), {locale});
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(migrated));
-        JSON.parse(localStorage.getItem(PROFILE_KEY));
-        migrationNotice = true;
+        migrationNotice = lifecycle.safeSet(storage, PROFILE_KEY, JSON.stringify(migrated));
         return migrated;
       }
     }catch(error){ /* preserve legacy data and start without deleting it */ }
     return model.createEmptyProfile(locale);
   }
 
-  function loadShared(){
-    const current = new URL(location.href);
-    const encoded = current.searchParams.get(SHARE_PARAM);
-    if(!encoded) return null;
-    const decoded = model.decodeSharedProfile(encoded, {locale:detectLocale()});
-    if(!decoded) return null;
+  function loadShared(currentRoute, locale){
+    const decoded = model.decodeSharedProfile(currentRoute.encodedProfile || "", {locale});
+    if(!decoded) return model.sanitizePublicProfile({});
+    const current = currentRoute.url;
     const safe = new URL(current.origin + current.pathname);
     safe.searchParams.set(SHARE_PARAM, model.encodePublicProfile(decoded.publicProfile));
     const requestedLocale = current.searchParams.get(PUBLIC_LANG_PARAM);
-    if(LOCALES.includes(requestedLocale)) safe.searchParams.set(PUBLIC_LANG_PARAM, requestedLocale);
+    const normalizedRequestedLocale = lifecycle.normalizeLocale(requestedLocale);
+    if(normalizedRequestedLocale) safe.searchParams.set(PUBLIC_LANG_PARAM, normalizedRequestedLocale);
     safe.hash = "public-profile";
     if(safe.href !== current.href) history.replaceState(null, "", safe);
     return decoded.publicProfile;
   }
 
-  const sharedProfile = loadShared();
-  const initialLang = catalogs.locale(detectLocale());
-  const initialPublicLocale = catalogs.locale(detectPublicLocale(initialLang));
-  const storedStep = Number(localStorage.getItem(STEP_KEY));
+  const initialRoute = lifecycle.route(location.href);
+  let storage = null;
+  if(!initialRoute.shared){
+    try{ storage = window.localStorage; }
+    catch(_error){ storage = null; }
+  }
+  const bootstrap = initialRoute.shared
+    ? lifecycle.sharedBootstrap(location.href, navigator)
+    : lifecycle.editorBootstrap(location.href, storage, navigator, STEP_COUNT);
+  const initialLang = catalogs.locale(bootstrap.uiLocale);
+  const initialPublicLocale = catalogs.locale(bootstrap.publicLocale);
+  const sharedProfile = initialRoute.shared ? loadShared(bootstrap.route, initialPublicLocale) : null;
   const state = {
     lang:initialLang,
     publicLocale:initialPublicLocale,
-    profile:loadProfile(initialLang),
-    step:Number.isInteger(storedStep) && storedStep >= 0 && storedStep < STEP_COUNT ? storedStep : 0,
+    profile:initialRoute.shared ? null : loadProfile(initialLang, storage),
+    step:bootstrap.step,
+    sharedRequest:initialRoute.shared,
     sharedProfile,
+    saveStatusKey:migrationNotice ? "migrated" : "saved",
     toastTimer:null
   };
 
@@ -112,14 +103,16 @@
   }
 
   function saveProfile(){
-    state.profile.locale = state.lang;
     state.profile.updatedAt = new Date().toISOString();
-    state.profile = model.sanitizeProfile(state.profile, {locale:state.lang});
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
-    localStorage.setItem(STEP_KEY, String(state.step));
-    const status = document.getElementById("saveState");
-    status.textContent = t("saved");
+    state.profile = model.sanitizeProfile(state.profile, {locale:state.profile.locale});
+    state.saveStatusKey = lifecycle.safeSet(storage, PROFILE_KEY, JSON.stringify(state.profile)) ? "saved" : null;
+    renderSaveStatus();
     renderOutputs();
+  }
+
+  function saveCVSettings(){
+    state.saveStatusKey = lifecycle.safeSet(storage, PROFILE_KEY, JSON.stringify(state.profile)) ? "saved" : null;
+    renderSaveStatus();
   }
 
   function update(mutator, rerender = false){
@@ -130,10 +123,21 @@
 
   function applyTranslations(){
     document.documentElement.lang = state.lang;
+    document.documentElement.dir = lifecycle.direction(state.lang);
     document.querySelectorAll("[data-i18n]").forEach(element=>{ element.textContent = t(element.dataset.i18n); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(element=>{ element.placeholder = t(element.dataset.i18nPlaceholder); });
     document.querySelectorAll("[data-i18n-aria-label]").forEach(element=>{ element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel)); });
     document.getElementById("langSelect").value = state.lang;
+    renderSaveStatus();
+  }
+
+  function renderSaveStatus(){
+    document.getElementById("saveState").textContent = state.sharedRequest || !state.saveStatusKey ? "" : t(state.saveStatusKey);
+  }
+
+  function applyRegionLocale(element, locale){
+    element.lang = locale;
+    element.dir = lifecycle.direction(locale);
   }
 
   function syncPublicLanguageControls(){
@@ -143,17 +147,22 @@
   }
 
   function setPublicLocale(locale){
-    if(!LOCALES.includes(locale)) return;
-    state.publicLocale = locale;
-    localStorage.setItem(PUBLIC_LANG_KEY, locale);
-    if(state.sharedProfile){
+    const normalized = lifecycle.normalizeLocale(locale);
+    if(!normalized) return;
+    state.publicLocale = normalized;
+    if(state.sharedRequest){
+      state.lang = normalized;
       const url = new URL(location.href);
-      url.searchParams.set(PUBLIC_LANG_PARAM, locale);
+      url.searchParams.set(PUBLIC_LANG_PARAM, normalized);
       history.replaceState(null, "", url);
+      applyTranslations();
+      syncPublicLanguageControls();
+      renderShared();
+      return;
     }
+    lifecycle.safeSet(storage, PUBLIC_LANG_KEY, normalized);
     syncPublicLanguageControls();
-    renderOutputs();
-    renderShared();
+    renderPublicOutput();
   }
 
   let generatedFieldId = 0;
@@ -545,7 +554,7 @@
       if(index === state.step) button.classList.add("active");
       if(index < state.step || model.validateStep(state.profile,index).valid) button.classList.add("done");
       button.append(node("span","",String(index+1)),node("span","",name));
-      button.addEventListener("click", ()=>{ state.step=index; localStorage.setItem(STEP_KEY,String(index)); renderStep(); document.getElementById("builder").scrollIntoView({behavior:"smooth"}); });
+      button.addEventListener("click", ()=>{ state.step=index; lifecycle.safeSet(storage, STEP_KEY, String(index)); renderStep(); document.getElementById("builder").scrollIntoView({behavior:"smooth"}); });
       item.appendChild(button); list.appendChild(item);
     });
   }
@@ -616,6 +625,8 @@
   }
 
   function renderPublicDocument(grid,titleElement,badgeElement,dto,locale){
+    const region = grid.closest ? grid.closest("article") : null;
+    applyRegionLocale(region || grid, locale);
     titleElement.textContent = dto.displayName || "Driver C+E";
     badgeElement.textContent = t("selfDeclared",locale);
     grid.replaceChildren();
@@ -710,17 +721,17 @@
 
   function renderCV(){
     const mode = selectedCvMode();
-    const locale = document.getElementById("cvLanguage").value || state.lang;
-    const selected = selectedCvSections();
-    const recipient = document.getElementById("cvRecipient").value.trim();
-    state.profile = model.updateAddressedCVSettings(state.profile,mode,{locale,sections:selected,recipient});
-    localStorage.setItem(PROFILE_KEY,JSON.stringify(state.profile));
+    const settings = model.getAddressedCVSettings(state.profile,mode);
+    const locale = settings.locale;
+    const selected = settings.sections;
+    const recipient = settings.recipient;
     const title = state.profile.privateIdentity.cvName || "Driver C+E";
     document.getElementById("cvDocumentTitle").textContent = `${title} — C+E`;
     const documentElement = document.getElementById("cvDocument");
     documentElement.classList.toggle("short",mode === "short");
     documentElement.classList.toggle("detailed",mode === "detailed");
     documentElement.dataset.cvMode = mode;
+    applyRegionLocale(documentElement, locale);
     const recipientLine = document.getElementById("cvRecipientLine"); recipientLine.hidden = !recipient; recipientLine.textContent = recipient ? `${t("recipientRow",locale)}: ${recipient}` : "";
     document.getElementById("cvDate").textContent = `${t("generated",locale)}: ${model.localDateString()}`;
     const grid = document.getElementById("cvGrid"); grid.replaceChildren();
@@ -746,9 +757,15 @@
   }
 
   function renderOutputs(){
+    if(state.sharedRequest || !state.profile) return;
+    renderPublicOutput();
+    renderCV();
+  }
+
+  function renderPublicOutput(){
+    if(state.sharedRequest || !state.profile) return;
     const dto = model.buildPublicProfile(state.profile);
     renderPublicDocument(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle"),document.getElementById("publicSelfDeclared"),dto,state.publicLocale);
-    renderCV();
   }
 
   function documentText(container,title,metadata = []){
@@ -780,6 +797,7 @@
   }
 
   function setOutputTab(tab){
+    if(state.sharedRequest) return;
     const publicSelected = tab === "public";
     document.getElementById("publicPanel").hidden = !publicSelected;
     document.getElementById("cvPanel").hidden = publicSelected;
@@ -792,37 +810,57 @@
     const editor = document.getElementById("editorView");
     const intro = document.getElementById("intro");
     const shared = document.getElementById("sharedView");
-    if(!state.sharedProfile){ editor.hidden=false; intro.hidden=false; shared.hidden=true; return; }
+    if(!state.sharedRequest){ editor.hidden=false; intro.hidden=false; shared.hidden=true; return; }
     editor.hidden=true; intro.hidden=true; shared.hidden=false;
     document.getElementById("sharedTitle").textContent = state.sharedProfile.displayName || "Driver C+E";
     renderPublicDocument(document.getElementById("sharedGrid"),document.getElementById("sharedDocumentTitle"),document.getElementById("sharedSelfDeclared"),state.sharedProfile,state.publicLocale);
   }
 
   document.getElementById("langSelect").addEventListener("change",event=>{
-    state.lang = event.target.value;
-    localStorage.setItem(LANG_KEY,state.lang);
+    if(state.sharedRequest){ setPublicLocale(event.target.value); return; }
+    const locale = lifecycle.normalizeLocale(event.target.value);
+    if(!locale) return;
+    state.lang = locale;
+    lifecycle.safeSet(storage, LANG_KEY, state.lang);
     applyTranslations();
     renderStep(); renderOutputs(); renderShared();
   });
 
   document.getElementById("stepForm").addEventListener("submit",event=>{
     event.preventDefault();
-    if(state.step < STEP_COUNT-1){ state.step += 1; localStorage.setItem(STEP_KEY,String(state.step)); renderStep(); document.getElementById("builder").scrollIntoView({behavior:"smooth"}); }
+    if(state.step < STEP_COUNT-1){ state.step += 1; lifecycle.safeSet(storage, STEP_KEY, String(state.step)); renderStep(); document.getElementById("builder").scrollIntoView({behavior:"smooth"}); }
     else{ renderOutputs(); document.getElementById("outputs").scrollIntoView({behavior:"smooth"}); }
   });
-  document.getElementById("backBtn").addEventListener("click",()=>{ if(state.step>0){state.step-=1;localStorage.setItem(STEP_KEY,String(state.step));renderStep();} });
+  document.getElementById("backBtn").addEventListener("click",()=>{ if(state.step>0){state.step-=1;lifecycle.safeSet(storage, STEP_KEY, String(state.step));renderStep();} });
   document.getElementById("publicTab").addEventListener("click",()=>setOutputTab("public"));
   document.getElementById("cvTab").addEventListener("click",()=>setOutputTab("cv"));
   document.getElementById("publicLanguage").addEventListener("change",event=>setPublicLocale(event.target.value));
   document.getElementById("sharedPublicLanguage").addEventListener("change",event=>setPublicLocale(event.target.value));
   document.querySelectorAll('input[name="cvMode"]').forEach(input=>input.addEventListener("change",event=>{
-    state.profile = model.updateAddressedCVSettings(state.profile,event.target.value,{});
+    state.profile = model.patchAddressedCVSettings(state.profile,event.target.value,{});
+    saveCVSettings();
     syncCvControls(event.target.value);
     renderCV();
   }));
-  document.getElementById("cvLanguage").addEventListener("change",renderCV);
-  document.getElementById("cvRecipient").addEventListener("input",renderCV);
-  document.querySelectorAll('input[name="cvSection"]').forEach(input=>input.addEventListener("change",renderCV));
+  document.getElementById("cvLanguage").addEventListener("change",event=>{
+    const mode = selectedCvMode();
+    state.profile = model.patchAddressedCVSettings(state.profile,mode,{locale:event.target.value});
+    saveCVSettings();
+    syncCvControls(mode);
+    renderCV();
+  });
+  document.getElementById("cvRecipient").addEventListener("input",event=>{
+    const mode = selectedCvMode();
+    state.profile = model.patchAddressedCVSettings(state.profile,mode,{recipient:event.target.value});
+    saveCVSettings();
+    renderCV();
+  });
+  document.querySelectorAll('input[name="cvSection"]').forEach(input=>input.addEventListener("change",()=>{
+    const mode = selectedCvMode();
+    state.profile = model.patchAddressedCVSettings(state.profile,mode,{sections:selectedCvSections()});
+    saveCVSettings();
+    renderCV();
+  }));
   document.getElementById("copyPublicTextBtn").addEventListener("click",()=>{
     if(!ensureDraft()) return;
     copyText(documentText(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle").textContent));
@@ -850,21 +888,23 @@
   });
   document.getElementById("deleteDraftBtn").addEventListener("click",()=>{
     if(!window.confirm(t("deleteConfirm"))) return;
-    localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(LEGACY_KEY); localStorage.removeItem(STEP_KEY);
+    lifecycle.safeRemove(storage, PROFILE_KEY); lifecycle.safeRemove(storage, LEGACY_KEY); lifecycle.safeRemove(storage, STEP_KEY);
     state.profile=model.createEmptyProfile(state.lang);state.step=0;syncCvControls(state.profile.cvVariants.active);renderStep();renderOutputs();toast(t("deleted"));
   });
   document.getElementById("buildOwnBtn").addEventListener("click",()=>{
-    const url = new URL(location.origin + location.pathname); url.hash="builder"; history.replaceState(null,"",url);
-    state.sharedProfile=null; renderShared(); renderStep(); renderOutputs(); document.getElementById("builder").scrollIntoView({behavior:"smooth"});
+    const url = new URL(location.origin + location.pathname); url.hash="builder"; location.assign(url);
   });
 
   applyTranslations();
   syncPublicLanguageControls();
-  syncCvControls(state.profile.cvVariants.active);
-  renderStep(); renderOutputs(); renderShared();
-  if(location.hash === "#addressed-cv"){
-    setOutputTab("cv");
-    document.getElementById("cvPanel").scrollIntoView();
+  if(state.sharedRequest){
+    renderShared();
+  }else{
+    syncCvControls(state.profile.cvVariants.active);
+    renderStep(); renderOutputs(); renderShared();
+    if(location.hash === "#addressed-cv"){
+      setOutputTab("cv");
+      document.getElementById("cvPanel").scrollIntoView();
+    }
   }
-  document.getElementById("saveState").textContent = migrationNotice ? t("migrated") : t("saved");
 })();

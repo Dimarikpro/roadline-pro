@@ -12,6 +12,7 @@ const publicLinks = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "public-li
 const snapshots = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "compatibility.snapshots.json"), "utf8"));
 const concepts = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", "terms", "concepts.json"), "utf8"));
 const appSource = fs.readFileSync(path.join(__dirname, "..", "cv", "cv.js"), "utf8");
+const stateSource = fs.readFileSync(path.join(__dirname, "..", "cv", "cv-state.js"), "utf8");
 const landingSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 function clone(value){
@@ -152,7 +153,7 @@ test("unsupported stored de is fixed on landing while the CV locale allowlist re
   assert.match(siteSource, /stored:storedLocale\(\)/);
   assert.doesNotMatch(siteSource, /localStorage\.removeItem|localStorage\.clear/);
   assert.match(appSource, /const LOCALES = \["ru", "uk", "en", "pl"\]/);
-  assert.match(appSource, /if\(LOCALES\.includes\(saved\)\) return saved;/);
+  assert.match(stateSource, /return LOCALES\.includes\(base\) \? base : null;/);
   assert.ok(concepts.groups.language.some(entry=>entry.code === "de"), "German remains a professional language value, not a UI locale");
 });
 

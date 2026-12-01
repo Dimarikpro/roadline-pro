@@ -662,6 +662,34 @@
     return sanitizeProfile(profile);
   }
 
+  function patchAddressedCVSettings(rawProfile, mode, rawSettings, options = {}){
+    const source = rawProfile && typeof rawProfile === "object" ? rawProfile : createEmptyProfile();
+    const fallback = source.cvVariants && typeof source.cvVariants === "object" ? null : sanitizeProfile(source);
+    const variants = fallback ? fallback.cvVariants : source.cvVariants;
+    const safeMode = CV_MODES.has(mode) ? mode : (CV_MODES.has(variants.active) ? variants.active : "short");
+    const current = variants[safeMode] && typeof variants[safeMode] === "object"
+      ? variants[safeMode]
+      : createCVSettings(LOCALES.has(source.locale) ? source.locale : "en", safeMode);
+    const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+    const next = {
+      locale:LOCALES.has(settings.locale) ? settings.locale : (LOCALES.has(current.locale) ? current.locale : "en"),
+      sections:Array.isArray(settings.sections)
+        ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
+        : (Array.isArray(current.sections) ? [...current.sections] : [...CV_DEFAULT_SECTIONS[safeMode]]),
+      recipient:settings.recipient === undefined
+        ? cleanString(current.recipient, 100)
+        : cleanString(settings.recipient, 100)
+    };
+    return {
+      ...source,
+      cvVariants:{
+        ...variants,
+        active:options.activate === false ? variants.active : safeMode,
+        [safeMode]:next
+      }
+    };
+  }
+
   function validateAddressedCV(rawProfile, options = {}){
     const profile = sanitizeProfile(rawProfile);
     const result = validateProfessionalProfile(profile);
@@ -728,6 +756,7 @@
     getAddressedOperationFacts,
     getAddressedCVSettings,
     updateAddressedCVSettings,
+    patchAddressedCVSettings,
     validateDraft,
     validateProfessionalProfile,
     validateAddressedCV,

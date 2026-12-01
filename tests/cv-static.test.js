@@ -103,7 +103,8 @@ test("public preview has independent RU, PL, EN and UA language controls in edit
   assert.match(appSource, /state\.publicLocale/);
   assert.match(appSource, /renderPublicDocument\([^\n]+state\.publicLocale\)/);
   assert.match(appSource, /url\.searchParams\.set\(PUBLIC_LANG_PARAM,state\.publicLocale\)/);
-  assert.match(appSource, /if\(LOCALES\.includes\(requestedLocale\)\) safe\.searchParams\.set\(PUBLIC_LANG_PARAM, requestedLocale\)/);
+  assert.match(appSource, /normalizeLocale\(requestedLocale\)/);
+  assert.match(appSource, /safe\.searchParams\.set\(PUBLIC_LANG_PARAM, normalizedRequestedLocale\)/);
 });
 
 test("targeted CV exposes short and detailed modes with independent disclosure controls", ()=>{
@@ -114,7 +115,7 @@ test("targeted CV exposes short and detailed modes with independent disclosure c
     assert.match(html,new RegExp(`name="cvSection" value="${section}"`));
   }
   assert.match(html,/name="cvSection" value="contact" checked/);
-  assert.match(appSource,/updateAddressedCVSettings\(state\.profile,event\.target\.value,\{\}\)/);
+  assert.match(appSource,/patchAddressedCVSettings\(state\.profile,event\.target\.value,\{\}\)/);
   assert.match(appSource,/syncCvControls\(event\.target\.value\)/);
   assert.match(appSource,/model\.validateAddressedCV\(state\.profile,\{mode:selectedCvMode\(\)\}\)/);
 });
@@ -138,7 +139,7 @@ test("print stylesheet hides export controls and the public profile", ()=>{
 
 test("step navigation permits optional fields while exports keep separate validation gates", ()=>{
   assert.doesNotMatch(appSource, /getElementById\("stepForm"\)[\s\S]{0,500}validateStep/);
-  assert.match(appSource, /state\.step \+= 1; localStorage\.setItem\(STEP_KEY,String\(state\.step\)\)/);
+  assert.match(appSource, /state\.step \+= 1; lifecycle\.safeSet\(storage, STEP_KEY, String\(state\.step\)\)/);
   assert.match(appSource, /copyPreviewLinkBtn[\s\S]{0,300}ensureDraft\(\)/);
   assert.match(appSource, /copyCvBtn[\s\S]{0,300}validateAddressedCV/);
   assert.match(appSource, /printCvBtn[\s\S]{0,300}validateAddressedCV/);
