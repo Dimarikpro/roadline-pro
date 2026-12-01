@@ -11,7 +11,7 @@ const html = fs.readFileSync(path.join(cvRoot, "index.html"), "utf8");
 const appSource = fs.readFileSync(path.join(cvRoot, "cv.js"), "utf8");
 
 test("application entrypoint and required assets exist", ()=>{
-  for(const relativePath of ["index.html", "cv.css", "cv-model.js", "cv.js"]){
+  for(const relativePath of ["index.html", "cv.css", "cv-model.js", "cv-state.js", "cv.js"]){
     assert.equal(fs.existsSync(path.join(cvRoot, relativePath)), true, `${relativePath} exists`);
   }
 
@@ -31,7 +31,8 @@ test("HTML ids are unique and cover every static getElementById lookup", ()=>{
   for(const id of requiredIds) assert.ok(ids.includes(id), `#${id} exists in index.html`);
 });
 
-test("model loads before UI code and scripts avoid inline event handlers", ()=>{
+test("model and state lifecycle load before UI code and scripts avoid inline event handlers", ()=>{
   assert.ok(html.indexOf('src="./cv-model.js"') < html.indexOf('src="./cv.js"'));
+  assert.ok(html.indexOf('src="./cv-state.js"') < html.indexOf('src="./cv.js"'));
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
 });
