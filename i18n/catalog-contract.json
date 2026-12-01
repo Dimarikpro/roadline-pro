@@ -1,16 +1,18 @@
 {
   "schemaVersion": 1,
-  "release": "localization-2-task-03",
+  "release": "localization-2-task-04",
   "defaultLocale": "en",
   "catalogPolicy": {
-    "required": false,
+    "required": true,
     "requiredNamespaces": [
       "common",
+      "landing",
+      "companies",
       "cv",
       "public",
       "terms"
     ],
-    "transition": "CV/editor/public/terms catalogs are required. Landing catalogs remain deferred until Task 04."
+    "transition": "All registered catalogs are required. Landing is approved for RU/PL/EN/UK; Companies copy is approved for EN only."
   },
   "namespaces": {
     "common": {
@@ -303,8 +305,113 @@
       "surfaces": [
         "ui"
       ],
-      "requiredKeys": [],
-      "placeholders": {},
+      "requiredKeys": [
+        "brandTagline",
+        "navHome",
+        "navDrivers",
+        "navCompanies",
+        "navStandards",
+        "navContact",
+        "homePageTitle",
+        "homeDescription",
+        "homeLeadStrong",
+        "homeLeadCopy",
+        "homeDriversTitle",
+        "homeDriversCopy",
+        "homeCompaniesTitle",
+        "homeCompaniesCopy",
+        "homeStandardsTitle",
+        "homeStandardsCopy",
+        "homeSummaryTitle",
+        "homeSummaryCopy",
+        "driversPageTitle",
+        "driversDescription",
+        "driversTitle",
+        "driversLeadStrong",
+        "driversLeadCopy",
+        "driversAudienceTitle",
+        "driversAudienceStrong",
+        "driversAudienceCopy",
+        "driversValueTitle",
+        "driversValueCopy",
+        "driversNextTitle",
+        "driversNextCopy"
+      ],
+      "placeholders": {
+        "brandTagline": [],
+        "navHome": [],
+        "navDrivers": [],
+        "navCompanies": [],
+        "navStandards": [],
+        "navContact": [],
+        "homePageTitle": [],
+        "homeDescription": [],
+        "homeLeadStrong": [],
+        "homeLeadCopy": [],
+        "homeDriversTitle": [],
+        "homeDriversCopy": [],
+        "homeCompaniesTitle": [],
+        "homeCompaniesCopy": [],
+        "homeStandardsTitle": [],
+        "homeStandardsCopy": [],
+        "homeSummaryTitle": [],
+        "homeSummaryCopy": [],
+        "driversPageTitle": [],
+        "driversDescription": [],
+        "driversTitle": [],
+        "driversLeadStrong": [],
+        "driversLeadCopy": [],
+        "driversAudienceTitle": [],
+        "driversAudienceStrong": [],
+        "driversAudienceCopy": [],
+        "driversValueTitle": [],
+        "driversValueCopy": [],
+        "driversNextTitle": [],
+        "driversNextCopy": []
+      },
+      "legal": false
+    },
+    "companies": {
+      "surfaces": [
+        "ui"
+      ],
+      "approvedLocales": [
+        "en"
+      ],
+      "requiredKeys": [
+        "companiesDate",
+        "companiesPageTitle",
+        "companiesDescription",
+        "companiesTitle",
+        "companiesLeadStrong",
+        "companiesLeadCopy",
+        "companiesAudienceTitle",
+        "companiesAudienceStrong",
+        "companiesAudienceCopy",
+        "companiesValueTitle",
+        "companiesValueCopy",
+        "companiesValueCaution",
+        "companiesNextTitle",
+        "companiesNextStrong",
+        "companiesNextCopy"
+      ],
+      "placeholders": {
+        "companiesDate": [],
+        "companiesPageTitle": [],
+        "companiesDescription": [],
+        "companiesTitle": [],
+        "companiesLeadStrong": [],
+        "companiesLeadCopy": [],
+        "companiesAudienceTitle": [],
+        "companiesAudienceStrong": [],
+        "companiesAudienceCopy": [],
+        "companiesValueTitle": [],
+        "companiesValueCopy": [],
+        "companiesValueCaution": [],
+        "companiesNextTitle": [],
+        "companiesNextStrong": [],
+        "companiesNextCopy": []
+      },
       "legal": false
     },
     "cv": {
@@ -656,6 +763,10 @@
     }
   },
   "bundles": {
+    "ui": [
+      "landing",
+      "common"
+    ],
     "cv": [
       "common",
       "cv",

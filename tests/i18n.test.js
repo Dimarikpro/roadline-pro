@@ -18,7 +18,7 @@ function catalog(locale, namespace){
 }
 
 function catalogForUrl(url){
-  const match = new URL(url).pathname.match(/\/catalogs\/(ru|pl|en|uk)\/(common|cv|public|terms)\.json$/);
+  const match = new URL(url).pathname.match(/\/catalogs\/(ru|pl|en|uk)\/(common|landing|companies|cv|public|terms)\.json$/);
   if(!match) throw new Error(`unexpected catalog URL ${url}`);
   return catalog(match[1], match[2]);
 }
@@ -343,20 +343,21 @@ test("bootstrap requests only the two fixed configuration files", async ()=>{
   assert.equal(instance.resolveLocale({surface:"cv", explicit:"UA"}).locale, "uk");
 });
 
-test("repository validator requires every migrated Task 03 catalog and defers only landing", ()=>{
+test("repository validator requires every approved Task 04 catalog without a missing-catalog exemption", ()=>{
   const summary = validator.validateRepository(root);
   assert.deepEqual(summary, {
     locales:5,
     enabledLocales:4,
-    registeredCatalogs:20,
-    validatedCatalogs:16,
-    transitionalMissingCatalogs:4,
+    registeredCatalogs:21,
+    validatedCatalogs:21,
+    transitionalMissingCatalogs:0,
     conceptGroups:23,
     concepts:121
   });
-  assert.equal(contract.catalogPolicy.required, false);
-  assert.deepEqual(contract.catalogPolicy.requiredNamespaces, ["common", "cv", "public", "terms"]);
-  assert.match(contract.catalogPolicy.transition, /Landing.*Task 04/);
+  assert.equal(contract.catalogPolicy.required, true);
+  assert.deepEqual(contract.catalogPolicy.requiredNamespaces, ["common", "landing", "companies", "cv", "public", "terms"]);
+  assert.deepEqual(contract.namespaces.companies.approvedLocales, ["en"]);
+  assert.match(contract.catalogPolicy.transition, /Companies.*EN only/);
 });
 
 test("strict JSON reader rejects duplicate keys, BOM, malformed UTF-8 and invalid JSON", t=>{
@@ -381,6 +382,7 @@ test("registry validation rejects bad tags, aliases, traversal and enabled de", 
     [draft=>{ draft.locales.en.tag = "../"; }, /valid locale tag/],
     [draft=>{ draft.aliases["../"] = "uk"; }, /invalid locale alias/],
     [draft=>{ draft.locales.en.catalogs.common = "./catalogs/../outside.json"; }, /unsafe path/],
+    [draft=>{ draft.locales.pl.catalogs.companies = "./catalogs/pl/companies.json"; }, /unapproved companies catalog path/],
     [draft=>{ draft.locales.de.enabled.ui = true; }, /missing the common catalog path|de must remain disabled/]
   ];
   for(const [mutate, expected] of cases){
@@ -444,14 +446,20 @@ test("legal policy validation rejects unapproved status and metadata mismatches"
   }, registration, approved, "legal.json"));
 });
 
-test("Task 03 bridge is wired synchronously while compatibility storage keys stay unchanged", ()=>{
-  const production = ["index.html", "drivers.html", "companies.html", "cv/index.html", "cv/cv.js", "cv/cv-model.js"]
+test("Task 04 pages use the shared runtime while the CV bridge and storage keys stay compatible", ()=>{
+  const staticPages = ["index.html", "drivers.html", "companies.html"]
     .map(relative=>fs.readFileSync(path.join(root, relative), "utf8"))
     .join("\n");
-  assert.doesNotMatch(production, /i18n\/runtime\.js|RoadlineI18n/);
-  assert.match(production, /catalog-bundles\.js/);
-  assert.match(production, /catalog-bridge\.js/);
-  assert.match(production, /RoadlineCatalogBridge/);
-  assert.match(production, /roadline_lang/);
-  assert.match(production, /roadline_cv_profile_v2/);
+  const cvProduction = ["cv/index.html", "cv/cv.js", "cv/cv-model.js"]
+    .map(relative=>fs.readFileSync(path.join(root, relative), "utf8"))
+    .join("\n");
+  assert.match(staticPages, /i18n\/runtime\.js/);
+  assert.match(staticPages, /i18n\/site\.js/);
+  assert.doesNotMatch(staticPages, /data-lang(?:-inline)?=/);
+  assert.doesNotMatch(cvProduction, /i18n\/runtime\.js|RoadlineI18n/);
+  assert.match(cvProduction, /catalog-bundles\.js/);
+  assert.match(cvProduction, /catalog-bridge\.js/);
+  assert.match(cvProduction, /RoadlineCatalogBridge/);
+  assert.match(fs.readFileSync(path.join(root, "i18n", "site.js"), "utf8"), /roadline_lang/);
+  assert.match(cvProduction, /roadline_cv_profile_v2/);
 });

@@ -146,8 +146,11 @@ test("addressed CV validation and the current generic export feedback are frozen
   assert.match(appSource, /printCvBtn[\s\S]{0,500}setTimeout\(\(\)=>window\.print\(\),250\)/);
 });
 
-test("unsupported stored de remains a documented landing/CV compatibility deviation", ()=>{
-  assert.match(landingSource, /if\(saved\)\{ setLangUI\(saved\); return; \}/);
+test("unsupported stored de is fixed on landing while the CV locale allowlist remains compatible", ()=>{
+  assert.match(landingSource, /i18n\/runtime\.js/);
+  const siteSource = fs.readFileSync(path.join(__dirname, "..", "i18n", "site.js"), "utf8");
+  assert.match(siteSource, /stored:storedLocale\(\)/);
+  assert.doesNotMatch(siteSource, /localStorage\.removeItem|localStorage\.clear/);
   assert.match(appSource, /const LOCALES = \["ru", "uk", "en", "pl"\]/);
   assert.match(appSource, /if\(LOCALES\.includes\(saved\)\) return saved;/);
   assert.ok(concepts.groups.language.some(entry=>entry.code === "de"), "German remains a professional language value, not a UI locale");

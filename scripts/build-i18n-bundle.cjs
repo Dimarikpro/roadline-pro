@@ -15,12 +15,15 @@ function buildData(rootDirectory){
   const localeTags = Object.values(registry.locales)
     .filter(locale=>Object.values(locale.enabled).some(Boolean))
     .map(locale=>locale.tag);
+  const catalogNamespaces = Object.entries(contract.namespaces)
+    .filter(([_namespace, entry])=>entry.legal !== true)
+    .map(([namespace])=>namespace);
   const catalogs = {};
   for(const locale of localeTags){
     catalogs[locale] = {};
-    for(const namespace of ["common", "cv", "public", "terms"]){
+    for(const namespace of catalogNamespaces){
       const registeredPath = registry.locales[locale].catalogs[namespace];
-      if(!registeredPath) throw new Error(`Missing ${locale}/${namespace} catalog registration`);
+      if(!registeredPath) continue;
       catalogs[locale][namespace] = readJson(path.resolve(root, "i18n", registeredPath));
     }
   }
@@ -31,7 +34,7 @@ function buildData(rootDirectory){
     aliases:registry.aliases,
     locales:localeTags,
     bundles:contract.bundles,
-    requiredKeys:Object.fromEntries(["common", "cv", "public", "terms"].map(namespace=>[
+    requiredKeys:Object.fromEntries(catalogNamespaces.map(namespace=>[
       namespace,
       contract.namespaces[namespace].requiredKeys
     ])),
