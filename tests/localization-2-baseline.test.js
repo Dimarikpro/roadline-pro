@@ -10,6 +10,7 @@ const fixtureRoot = path.join(__dirname, "fixtures", "localization-2");
 const profiles = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "profiles.json"), "utf8"));
 const publicLinks = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "public-links.json"), "utf8"));
 const snapshots = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "compatibility.snapshots.json"), "utf8"));
+const concepts = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", "terms", "concepts.json"), "utf8"));
 const appSource = fs.readFileSync(path.join(__dirname, "..", "cv", "cv.js"), "utf8");
 const landingSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
@@ -149,7 +150,7 @@ test("unsupported stored de remains a documented landing/CV compatibility deviat
   assert.match(landingSource, /if\(saved\)\{ setLangUI\(saved\); return; \}/);
   assert.match(appSource, /const LOCALES = \["ru", "uk", "en", "pl"\]/);
   assert.match(appSource, /if\(LOCALES\.includes\(saved\)\) return saved;/);
-  assert.match(appSource, /language:\{[^\n]*\bde:/, "German remains a professional language value, not a UI locale");
+  assert.ok(concepts.groups.language.some(entry=>entry.code === "de"), "German remains a professional language value, not a UI locale");
 });
 
 test("long text is normalized at the current storage boundaries", ()=>{

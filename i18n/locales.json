@@ -25,7 +25,8 @@
         "common": "./catalogs/ru/common.json",
         "landing": "./catalogs/ru/landing.json",
         "cv": "./catalogs/ru/cv.json",
-        "public": "./catalogs/ru/public.json"
+        "public": "./catalogs/ru/public.json",
+        "terms": "./catalogs/ru/terms.json"
       }
     },
     "pl": {
@@ -43,7 +44,8 @@
         "common": "./catalogs/pl/common.json",
         "landing": "./catalogs/pl/landing.json",
         "cv": "./catalogs/pl/cv.json",
-        "public": "./catalogs/pl/public.json"
+        "public": "./catalogs/pl/public.json",
+        "terms": "./catalogs/pl/terms.json"
       }
     },
     "en": {
@@ -61,7 +63,8 @@
         "common": "./catalogs/en/common.json",
         "landing": "./catalogs/en/landing.json",
         "cv": "./catalogs/en/cv.json",
-        "public": "./catalogs/en/public.json"
+        "public": "./catalogs/en/public.json",
+        "terms": "./catalogs/en/terms.json"
       }
     },
     "uk": {
@@ -79,7 +82,8 @@
         "common": "./catalogs/uk/common.json",
         "landing": "./catalogs/uk/landing.json",
         "cv": "./catalogs/uk/cv.json",
-        "public": "./catalogs/uk/public.json"
+        "public": "./catalogs/uk/public.json",
+        "terms": "./catalogs/uk/terms.json"
       }
     },
     "de": {

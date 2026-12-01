@@ -1,0 +1,15 @@
+{
+  "publicPreview": "PUBLIC PREVIEW",
+  "sharedNotice": "This is a read-only professional card without contact details. It is not a verified qualification.",
+  "buildOwn": "Build my profile",
+  "selfDeclared": "Self-declared",
+  "publicProfile": "Public preview",
+  "publicContains": "The preview contains",
+  "publicContainsCopy": "Alias, professional statuses, experience, languages, region and general preferences. No name, contact, employers or exact dates.",
+  "copyText": "Copy text",
+  "copyPreviewLink": "Copy preview link",
+  "publicPreviewLanguage": "Preview language",
+  "linkWarning": "The link encodes allowed fields, but it is not encryption and cannot be revoked. Do not publish it unless you want to disclose the card.",
+  "previewReady": "Preview ready: contacts and employers are excluded.",
+  "publicUpdated": "Updated"
+}

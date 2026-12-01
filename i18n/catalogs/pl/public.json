@@ -1,0 +1,15 @@
+{
+  "publicPreview": "PUBLICZNY PODGLĄD",
+  "sharedNotice": "To karta zawodowa bez danych kontaktowych, tylko do odczytu. Nie potwierdza kwalifikacji.",
+  "buildOwn": "Utwórz mój profil",
+  "selfDeclared": "Deklaracja kierowcy",
+  "publicProfile": "Publiczny podgląd",
+  "publicContains": "Podgląd zawiera",
+  "publicContainsCopy": "Pseudonim, statusy zawodowe, doświadczenie, języki, region i ogólne warunki. Bez imienia, kontaktu, pracodawców i dokładnych dat.",
+  "copyText": "Kopiuj tekst",
+  "copyPreviewLink": "Kopiuj link podglądu",
+  "publicPreviewLanguage": "Język podglądu",
+  "linkWarning": "Link koduje dozwolone pola, ale nie jest szyfrowaniem i nie można go unieważnić. Nie publikuj go, jeśli nie chcesz ujawniać karty.",
+  "previewReady": "Podgląd gotowy: kontakty i pracodawcy są wykluczeni.",
+  "publicUpdated": "Aktualne na"
+}

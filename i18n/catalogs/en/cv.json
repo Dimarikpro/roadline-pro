@@ -1,0 +1,23 @@
+{
+  "privateCv": "Targeted CV",
+  "cvVariant": "CV version",
+  "shortCv": "Short CV",
+  "shortCvCopy": "Compact for a quick application, typically one A4 page.",
+  "detailedCv": "Detailed CV",
+  "detailedCvCopy": "All selected and completed professional information.",
+  "includeContact": "Contact",
+  "cvLanguage": "CV language",
+  "recipient": "Recipient (optional)",
+  "recipientPlaceholder": "Company or vacancy name",
+  "sections": "CV sections",
+  "copyCv": "Copy CV",
+  "printCv": "Print / save PDF",
+  "cvIncomplete": "Complete the name and any contact details selected for this CV.",
+  "operationsRow": "Professional operations",
+  "recipientRow": "Recipient",
+  "generated": "Generated",
+  "sectionsSelected": "Sections",
+  "cvReady": "CV is ready to copy and print",
+  "cvNeedsContact": "Complete required profile fields and the selected contact",
+  "printHint": "System print will open; choose “Save as PDF”."
+}

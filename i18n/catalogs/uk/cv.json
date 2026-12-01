@@ -1,0 +1,23 @@
+{
+  "privateCv": "Адресне CV",
+  "cvVariant": "Варіант CV",
+  "shortCv": "Коротке CV",
+  "shortCvCopy": "Компактно для швидкого відгуку, зазвичай одна сторінка A4.",
+  "detailedCv": "Докладне CV",
+  "detailedCvCopy": "Усі вибрані та заповнені професійні відомості.",
+  "includeContact": "Контакт",
+  "cvLanguage": "Мова CV",
+  "recipient": "Одержувач (необов’язково)",
+  "recipientPlaceholder": "Назва компанії або вакансії",
+  "sections": "Розділи CV",
+  "copyCv": "Копіювати CV",
+  "printCv": "Друк / зберегти PDF",
+  "cvIncomplete": "Заповніть ім’я та контактні дані, вибрані для цього CV.",
+  "operationsRow": "Професійні операції",
+  "recipientRow": "Одержувач",
+  "generated": "Сформовано",
+  "sectionsSelected": "Розділи",
+  "cvReady": "CV готове до копіювання й друку",
+  "cvNeedsContact": "Заповніть обов’язкові поля профілю та вибраний контакт",
+  "printHint": "Відкриється системний друк; виберіть «Зберегти як PDF»."
+}

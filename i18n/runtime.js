@@ -199,6 +199,11 @@
         throw runtimeError("MISSING_CATALOG_KEY", `Catalog ${locale}/${namespace} is missing required key ${key}.`);
       }
     }
+    for(const key of Object.keys(messages)){
+      if(!namespaceContract.requiredKeys.includes(key)){
+        throw runtimeError("UNEXPECTED_CATALOG_KEY", `Catalog ${locale}/${namespace} has unexpected key ${key}.`);
+      }
+    }
     for(const [key, expected] of Object.entries(namespaceContract.placeholders)){
       if(!Object.prototype.hasOwnProperty.call(messages, key)) continue;
       const actual = extractPlaceholders(messages[key]).sort();

@@ -13,6 +13,16 @@ const root = path.join(__dirname, "..");
 const registry = JSON.parse(fs.readFileSync(path.join(root, "i18n", "locales.json"), "utf8"));
 const contract = JSON.parse(fs.readFileSync(path.join(root, "i18n", "catalog-contract.json"), "utf8"));
 
+function catalog(locale, namespace){
+  return JSON.parse(fs.readFileSync(path.join(root, "i18n", "catalogs", locale, `${namespace}.json`), "utf8"));
+}
+
+function catalogForUrl(url){
+  const match = new URL(url).pathname.match(/\/catalogs\/(ru|pl|en|uk)\/(common|cv|public|terms)\.json$/);
+  if(!match) throw new Error(`unexpected catalog URL ${url}`);
+  return catalog(match[1], match[2]);
+}
+
 function clone(value){
   return JSON.parse(JSON.stringify(value));
 }
@@ -94,11 +104,11 @@ test("loader uses only fixed same-origin registry paths and rejects namespace in
   const requests = [];
   const instance = runtime(async (url, options)=>{
     requests.push({url, options});
-    return response({greeting:"Hello"});
+    return response(catalogForUrl(url));
   });
   const loaded = await instance.loadNamespace({locale:"en-GB", surface:"ui", namespace:"common"});
   assert.equal(loaded.locale, "en");
-  assert.equal(loaded.messages.greeting, "Hello");
+  assert.equal(loaded.messages.heroTitle, catalog("en", "common").heroTitle);
   assert.equal(requests.length, 1);
   assert.equal(requests[0].url, "https://roadline.invalid/i18n/catalogs/en/common.json");
   assert.deepEqual(requests[0].options, {
@@ -124,7 +134,7 @@ test("catalog cache and in-flight request deduplication use release, locale and 
   const instance = runtime(async ()=>{
     fetchCount += 1;
     await held;
-    return response({greeting:"Hello"});
+    return response(catalog("en", "common"));
   });
   const first = instance.loadNamespace({locale:"en", surface:"ui", namespace:"common"});
   const second = instance.loadNamespace({locale:"en", surface:"ui", namespace:"common"});
@@ -143,7 +153,7 @@ test("network failure falls back to EN without caching the failure", async ()=>{
   const instance = runtime(async url=>{
     attempts.push(url);
     if(url.includes("/pl/")) throw new Error("offline");
-    return response({greeting:"Hello"});
+    return response(catalogForUrl(url));
   });
   const loaded = await instance.loadNamespace({locale:"pl", surface:"ui", namespace:"common"});
   assert.equal(loaded.locale, "en");
@@ -160,9 +170,7 @@ test("CV and public bundles fall back atomically and never expose partial mixed-
   const instance = runtime(async url=>{
     requests.push(new URL(url).pathname);
     if(url.includes("/pl/cv.json") || url.includes("/pl/public.json")) return response(null, 503);
-    const locale = url.includes("/pl/") ? "pl" : "en";
-    const namespace = url.match(/\/([^/]+)\.json$/)[1];
-    return response({identity:`${locale}-${namespace}`});
+    return response(catalogForUrl(url));
   });
 
   for(const [surface, namespace] of [["cv", "cv"], ["public", "public"]]){
@@ -177,9 +185,9 @@ test("CV and public bundles fall back atomically and never expose partial mixed-
     assert.equal(result.packageLocale, "en");
     assert.equal(result.resolution.locale, "en");
     assert.equal(result.resolution.catalogFallback, true);
-    assert.equal(result.catalogs.common.identity, "en-common");
-    assert.equal(result.catalogs[namespace].identity, `en-${namespace}`);
-    assert.equal(Object.values(result.catalogs).some(messages=>messages.identity.startsWith("pl-")), false);
+    assert.deepEqual(result.catalogs.common, catalog("en", "common"));
+    assert.deepEqual(result.catalogs[namespace], catalog("en", namespace));
+    assert.deepEqual(result.catalogs.terms, catalog("en", "terms"));
     assert.equal(ready, result, "only the complete single-language package becomes export-ready");
   }
   assert.ok(requests.includes("/i18n/catalogs/pl/common.json"));
@@ -187,7 +195,7 @@ test("CV and public bundles fall back atomically and never expose partial mixed-
 
   let exportReady = false;
   const incomplete = runtime(async url=>{
-    if(url.endsWith("/common.json")) return response({identity:url.includes("/pl/") ? "pl-common" : "en-common"});
+    if(url.endsWith("/common.json")) return response(catalogForUrl(url));
     return response(null, 503);
   });
   await assert.rejects(
@@ -209,9 +217,9 @@ test("rapid locale switching exposes only the latest choice as current", async (
   const instance = runtime(async url=>{
     if(url.includes("/pl/")){
       await polishHeld;
-      return response({greeting:"Cześć"});
+      return response(catalogForUrl(url));
     }
-    return response({greeting:"Hello"});
+    return response(catalogForUrl(url));
   });
   const polish = instance.loadLatestChoice({
     surface:"ui",
@@ -263,6 +271,8 @@ test("legal cache and request deduplication are isolated by locale, jurisdiction
   legalRegistry.locales.en.catalogs.legal = "./catalogs/en/legal.json";
   legalRegistry.locales.pl.catalogs.legal = "./catalogs/pl/legal.json";
   const legalContract = clone(contract);
+  legalContract.namespaces.legal.requiredKeys = ["text"];
+  legalContract.namespaces.legal.placeholders = {text:[]};
   legalContract.legalPolicy.enabled = true;
   legalContract.legalPolicy.approvals = [
     {locale:"en", jurisdiction:"PL", revision:"2026-11-30.1", enabled:true},
@@ -333,17 +343,20 @@ test("bootstrap requests only the two fixed configuration files", async ()=>{
   assert.equal(instance.resolveLocale({surface:"cv", explicit:"UA"}).locale, "uk");
 });
 
-test("repository validator accepts the Task 02 transitional state", ()=>{
+test("repository validator requires every migrated Task 03 catalog and defers only landing", ()=>{
   const summary = validator.validateRepository(root);
   assert.deepEqual(summary, {
     locales:5,
     enabledLocales:4,
-    registeredCatalogs:16,
-    validatedCatalogs:0,
-    transitionalMissingCatalogs:16
+    registeredCatalogs:20,
+    validatedCatalogs:16,
+    transitionalMissingCatalogs:4,
+    conceptGroups:23,
+    concepts:121
   });
   assert.equal(contract.catalogPolicy.required, false);
-  assert.match(contract.catalogPolicy.transition, /Task 03/);
+  assert.deepEqual(contract.catalogPolicy.requiredNamespaces, ["common", "cv", "public", "terms"]);
+  assert.match(contract.catalogPolicy.transition, /Landing.*Task 04/);
 });
 
 test("strict JSON reader rejects duplicate keys, BOM, malformed UTF-8 and invalid JSON", t=>{
@@ -431,11 +444,14 @@ test("legal policy validation rejects unapproved status and metadata mismatches"
   }, registration, approved, "legal.json"));
 });
 
-test("Task 02 remains unwired from production pages and preserves compatibility keys", ()=>{
+test("Task 03 bridge is wired synchronously while compatibility storage keys stay unchanged", ()=>{
   const production = ["index.html", "drivers.html", "companies.html", "cv/index.html", "cv/cv.js", "cv/cv-model.js"]
     .map(relative=>fs.readFileSync(path.join(root, relative), "utf8"))
     .join("\n");
   assert.doesNotMatch(production, /i18n\/runtime\.js|RoadlineI18n/);
+  assert.match(production, /catalog-bundles\.js/);
+  assert.match(production, /catalog-bridge\.js/);
+  assert.match(production, /RoadlineCatalogBridge/);
   assert.match(production, /roadline_lang/);
   assert.match(production, /roadline_cv_profile_v2/);
 });
