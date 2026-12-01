@@ -7,6 +7,7 @@ const test = require("node:test");
 
 const root = path.join(__dirname, "..");
 const appSource = fs.readFileSync(path.join(root, "cv", "cv.js"), "utf8");
+const outputSource = fs.readFileSync(path.join(root, "cv", "cv-output.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "cv", "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "cv", "cv.css"), "utf8");
 const contract = JSON.parse(fs.readFileSync(path.join(root, "i18n", "catalog-contract.json"), "utf8"));
@@ -54,10 +55,10 @@ test("professional operations use neutral codes, localized terminology and the M
 });
 
 test("addressed CV renders compact short and non-empty detailed operation facts while public preview stays unchanged", ()=>{
-  assert.match(appSource,/getAddressedOperationFacts\(profile,"short"\)/);
-  assert.match(appSource,/getAddressedOperationFacts\(profile,"detailed"\)/);
-  assert.match(appSource,/operation\.experience \?[^\n]+: ""/);
-  const publicRenderer = appSource.slice(appSource.indexOf("function publicSections"),appSource.indexOf("function renderPublicDocument"));
+  assert.match(outputSource,/getAddressedOperationFacts\(profile, "short"\)/);
+  assert.match(outputSource,/getAddressedOperationFacts\(profile, "detailed"\)/);
+  assert.match(outputSource,/operation\.experience \?[^\n]+: ""/);
+  const publicRenderer = outputSource.slice(outputSource.indexOf("function publicProjection"),outputSource.indexOf("function operationFields"));
   assert.doesNotMatch(publicRenderer,/professionalOperations|operationsRow|getAddressedOperationFacts/);
 });
 
@@ -65,14 +66,19 @@ test("HTML exposes all four UI languages and privacy-safe shared-page defaults",
   for(const locale of ["ru", "uk", "en", "pl"]) assert.match(html, new RegExp(`<option value="${locale}"`));
   assert.match(html, /<meta name="referrer" content="no-referrer">/);
   assert.ok(html.indexOf("catalog-bundles.js") < html.indexOf("catalog-bridge.js"), "catalog data loads before its bridge");
+  assert.ok(html.indexOf("format.js") < html.indexOf("cv-model.js"), "formatting contract loads before the model");
   assert.ok(html.indexOf("catalog-bridge.js") < html.indexOf("cv.js"), "catalog bridge loads before the UI application");
   assert.ok(html.indexOf("cv-model.js") < html.indexOf("cv.js"), "model loads before the UI application");
+  assert.ok(html.indexOf("cv-output.js") < html.indexOf("cv.js"), "output projection loads before the UI application");
 });
 
 test("static and dynamic translation lookups are covered without using translated keys as model codes", ()=>{
   const messageKeys = new Set(["common", "cv", "public"].flatMap(namespace=>contract.namespaces[namespace].requiredKeys));
   const htmlKeys = [...html.matchAll(/data-i18n(?:-placeholder|-aria-label)?="([^"]+)"/g)].map(match=>match[1]);
-  const literalKeys = [...appSource.matchAll(/\bt\("([^"]+)"/g)].map(match=>match[1]);
+  const literalKeys = [
+    ...[...appSource.matchAll(/\bt\("([^"]+)"/g)].map(match=>match[1]),
+    ...[...outputSource.matchAll(/\bt\(locale, "([^"]+)"/g)].map(match=>match[1])
+  ];
   for(const key of [...htmlKeys, ...literalKeys]) assert.ok(messageKeys.has(key), `catalog covers ${key}`);
   for(const prefix of ["stepNames", "stepTitles", "stepIntros"]){
     for(let index = 0; index < 6; index += 1) assert.ok(messageKeys.has(`${prefix}.${index}`));
@@ -80,7 +86,11 @@ test("static and dynamic translation lookups are covered without using translate
   for(const key of ["qualifications", "experience", "languages", "preferences", "history", "contact", "dayShift", "nightShift", "weekends", "ceStatus", "cpcStatus", "tachoStatus", "adrStatus"]){
     assert.ok(messageKeys.has(key), `dynamic key ${key} is contracted`);
   }
-  for(const group of [...appSource.matchAll(/valueLabel\("([^"]+)"/g)].map(match=>match[1])){
+  const groups = [
+    ...appSource.matchAll(/valueLabel\("([^"]+)"/g),
+    ...outputSource.matchAll(/label\([^,]+, "([^"]+)"/g)
+  ].map(match=>match[1]);
+  for(const group of groups){
     assert.ok(concepts.groups[group], `concept registry covers dynamic group ${group}`);
   }
   assert.doesNotMatch(appSource, /Object\.keys\([^\n]*(?:terms|VALUE_LABELS|catalog)/);
@@ -101,7 +111,7 @@ test("public preview has independent RU, PL, EN and UA language controls in edit
     ]);
   }
   assert.match(appSource, /state\.publicLocale/);
-  assert.match(appSource, /renderPublicDocument\([^\n]+state\.publicLocale\)/);
+  assert.match(appSource, /state\.publicProjection = renderPublicDocument\([\s\S]{0,300}state\.publicLocale/);
   assert.match(appSource, /url\.searchParams\.set\(PUBLIC_LANG_PARAM,state\.publicLocale\)/);
   assert.match(appSource, /normalizeLocale\(requestedLocale\)/);
   assert.match(appSource, /safe\.searchParams\.set\(PUBLIC_LANG_PARAM, normalizedRequestedLocale\)/);
@@ -143,5 +153,6 @@ test("step navigation permits optional fields while exports keep separate valida
   assert.match(appSource, /copyPreviewLinkBtn[\s\S]{0,300}ensureDraft\(\)/);
   assert.match(appSource, /copyCvBtn[\s\S]{0,300}validateAddressedCV/);
   assert.match(appSource, /printCvBtn[\s\S]{0,300}validateAddressedCV/);
-  assert.match(appSource, /copyCvBtn[\s\S]{0,700}cvRecipientLine[\s\S]{0,400}cvDate/);
+  assert.match(appSource, /copyCvBtn[\s\S]{0,400}output\.projectionText\(state\.cvProjection\)/);
+  assert.doesNotMatch(appSource, /function documentText|querySelectorAll\("\.document-section"\)/);
 });

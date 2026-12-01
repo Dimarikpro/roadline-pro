@@ -5,6 +5,10 @@
   if(!model) throw new Error("RoadlineCVModel is required");
   const lifecycle = globalThis.RoadlineCVState;
   if(!lifecycle) throw new Error("RoadlineCVState is required");
+  const formatter = globalThis.RoadlineFormat;
+  if(!formatter) throw new Error("RoadlineFormat is required");
+  const output = globalThis.RoadlineCVOutput;
+  if(!output) throw new Error("RoadlineCVOutput is required");
 
   const PROFILE_KEY = "roadline_cv_profile_v2";
   const LEGACY_KEY = "roadline_cv_answers_v1";
@@ -18,6 +22,12 @@
 
   const catalogs = globalThis.RoadlineCatalogBridge;
   if(!catalogs) throw new Error("Roadline localization catalogs must load before cv.js.");
+  const projector = output.createProjector({
+    model,
+    format:formatter,
+    message:(locale,key)=>catalogs.message(locale,key),
+    term:(locale,group,code)=>catalogs.term(locale,group,code)
+  });
 
   function t(key, locale = state.lang){ return catalogs.message(locale, key); }
   function valueLabel(group, code, locale = state.lang){ return catalogs.term(locale, group, code); }
@@ -91,7 +101,10 @@
     sharedRequest:initialRoute.shared,
     sharedProfile,
     saveStatusKey:migrationNotice ? "migrated" : "saved",
-    toastTimer:null
+    toastTimer:null,
+    publicProjection:null,
+    cvProjection:null,
+    sharedProjection:null
   };
 
   function toast(message){
@@ -575,137 +588,40 @@
     document.getElementById("formError").hidden = true;
   }
 
-  function renderSection(container, title, rows, extraClass){
-    const filtered = rows.filter(row=>row && row.value !== "" && row.value !== null && row.value !== undefined);
-    if(!filtered.length) return null;
-    const section = node("section", `document-section ${extraClass || ""}`.trim());
-    section.appendChild(node("h4", "", title));
-    filtered.forEach(row=>{
-      const line = node("div", "fact-row");
-      line.append(node("span","key",row.key),node("span","value",row.value));
-      section.appendChild(line);
+  function renderProjectionSections(grid,projection){
+    grid.replaceChildren();
+    grid.dataset.outputLocale = projection.locale;
+    projection.sections.forEach(section=>{
+      const block = node("section", `document-section ${section.className || ""}`.trim());
+      block.dataset.outputSection = section.id;
+      block.appendChild(node("h4", "", section.title));
+      section.fields.forEach(field=>{
+        const line = node("div", "fact-row");
+        line.dataset.outputField = field.id;
+        line.append(node("span", "key", field.label), node("span", "value", field.value));
+        block.appendChild(line);
+      });
+      section.entries.forEach(entry=>{
+        const item = node("div", "history-entry");
+        item.dataset.outputEntry = entry.id;
+        if(entry.title) item.appendChild(node("strong", "", entry.title));
+        if(entry.period) item.appendChild(node("span", "", entry.period));
+        if(entry.summary) item.appendChild(node("p", "", entry.summary));
+        block.appendChild(item);
+      });
+      grid.appendChild(block);
     });
-    container.appendChild(section); return section;
   }
 
-  function formatQualification(q, code, locale, publicMode){
-    let status = q.status || "unknown";
-    let text = valueLabel("status",status,locale);
-    if(code === "cpc" && q.cpcType && q.cpcType !== "unknown") text += ` · ${valueLabel("cpc",q.cpcType,locale)}`;
-    if(code === "adr" && q.specialisations && q.specialisations.length) text += ` · ${q.specialisations.map(value=>valueLabel("adr",value,locale)).join(", ")}`;
-    if(!publicMode && q.issuingCountry) text += ` · ${q.issuingCountry}`;
-    if(!publicMode && q.validUntil) text += ` · ${t("validUntil",locale)} ${q.validUntil}`;
-    return text;
-  }
-
-  function publicSections(dto, locale){
-    const equipment = dto.experience.equipment.map(item=>`${valueLabel("equipment",item.code,locale)} — ${valueLabel("level",item.level,locale)}`).join("; ");
-    const cargo = dto.experience.cargo.map(item=>`${valueLabel("cargo",item.code,locale)} — ${valueLabel("level",item.level,locale)}`).join("; ");
-    const languages = dto.workingLanguages.map(item=>`${valueLabel("language",item.code,locale)} — ${valueLabel("languageLevel",item.level,locale)}`).join("; ");
-    const baseParts = [valueLabel("country",dto.region.country,locale),dto.region.city].filter(Boolean);
-    const routes = [dto.routes.types.map(value=>valueLabel("route",value,locale)).join(", "),dto.routes.regions.map(value=>valueLabel("routeRegion",value,locale)).join(", "),dto.routes.countries.map(value=>valueLabel("country",value,locale)).join(", ")].filter(Boolean).join(" · ");
-    const shifts = `${t("dayShift",locale)}: ${valueLabel("pref",dto.preferences.shifts.day,locale)}; ${t("nightShift",locale)}: ${valueLabel("pref",dto.preferences.shifts.night,locale)}; ${t("weekends",locale)}: ${valueLabel("pref",dto.preferences.shifts.weekends,locale)}`;
-    const availability = valueLabel("availability",dto.preferences.availability.type,locale) + (dto.preferences.availability.period ? ` · ${dto.preferences.availability.period}` : "");
-    return [
-      {id:"qualifications",title:t("qualifications",locale),rows:[
-        {key:t("ceStatus",locale),value:formatQualification(dto.qualifications.ce,"ce",locale,true)},
-        {key:t("cpcStatus",locale),value:formatQualification(dto.qualifications.cpc,"cpc",locale,true)},
-        {key:t("tachoStatus",locale),value:formatQualification(dto.qualifications.tachograph,"tachograph",locale,true)},
-        {key:t("adrStatus",locale),value:formatQualification(dto.qualifications.adr,"adr",locale,true)}
-      ]},
-      {id:"experience",title:t("experience",locale),rows:[{key:t("actualExperience",locale),value:valueLabel("experience",dto.experience.ceRange,locale)},{key:t("equipmentRow",locale),value:equipment || t("noData",locale)},{key:t("cargoRow",locale),value:cargo || t("noData",locale)}]},
-      {id:"languages",title:t("languages",locale),rows:[{key:t("workingLanguageRow",locale),value:languages || t("noData",locale)}]},
-      {id:"preferences",title:t("preferences",locale),rows:[
-        {key:t("base",locale),value:baseParts.join(", ") || t("unknown",locale)}, {key:t("routeType",locale),value:routes || t("unknown",locale)},
-        {key:t("rotation",locale),value:valueLabel("rotation",dto.preferences.rotation,locale)}, {key:t("homeTime",locale),value:valueLabel("homeTime",dto.preferences.homeTime,locale)},
-        {key:t("conditions",locale),value:shifts}, {key:t("overnights",locale),value:valueLabel("overnight",dto.preferences.overnights,locale)}, {key:t("availabilityRow",locale),value:availability},
-        {key:t("trainingRow",locale),value:dto.training.map(value=>valueLabel("training",value,locale)).join(", ")}
-      ]}
-    ];
-  }
-
-  function renderPublicDocument(grid,titleElement,badgeElement,dto,locale){
+  function renderPublicDocument(grid,titleElement,badgeElement,metadataElement,dto,locale){
     const region = grid.closest ? grid.closest("article") : null;
     applyRegionLocale(region || grid, locale);
-    titleElement.textContent = dto.displayName || "Driver C+E";
-    badgeElement.textContent = t("selfDeclared",locale);
-    grid.replaceChildren();
-    publicSections(dto,locale).forEach(section=>renderSection(grid,section.title,section.rows));
-  }
-
-  function cvOperationRows(profile, locale, mode){
-    if(mode === "short"){
-      const value = model.getAddressedOperationFacts(profile,"short").map(operation=>{
-        const parts = [
-          operation.experience ? `${t("operationExperience",locale)}: ${valueLabel("operationExperience",operation.experience,locale)}` : "",
-          operation.authorization ? `${t("operationAuthorization",locale)}: ${valueLabel("authorization",operation.authorization,locale)}` : "",
-          operation.willingness ? `${t("operationWillingness",locale)}: ${valueLabel("willingness",operation.willingness,locale)}` : ""
-        ].filter(Boolean);
-        return `${valueLabel("operation",operation.code,locale)} — ${parts.join(" · ")}`;
-      }).join("; ");
-      return [{key:t("operationsRow",locale),value}];
-    }
-    const fieldLabels = {
-      experience:["operationExperience","operationExperience"],
-      authorization:["operationAuthorization","authorization"],
-      willingness:["operationWillingness","willingness"]
-    };
-    return model.getAddressedOperationFacts(profile,"detailed").map(fact=>({
-      key:`${valueLabel("operation",fact.code,locale)} · ${t(fieldLabels[fact.field][0],locale)}`,
-      value:valueLabel(fieldLabels[fact.field][1],fact.value,locale)
-    }));
-  }
-
-  function cvSections(profile, locale, mode){
-    const q = profile.qualifications;
-    const equipment = profile.experience.equipment.map(item=>`${valueLabel("equipment",item.code,locale)} — ${valueLabel("level",item.level,locale)}`).join("; ");
-    const cargo = profile.experience.cargo.map(item=>`${valueLabel("cargo",item.code,locale)} — ${valueLabel("level",item.level,locale)}`).join("; ");
-    const languages = profile.workingLanguages.map(item=>`${valueLabel("language",item.code,locale)} — ${valueLabel("languageLevel",item.level,locale)}`).join("; ");
-    const base = [valueLabel("country",profile.preferences.baseCountry,locale),profile.preferences.baseCity].filter(Boolean).join(", ");
-    const routes = [profile.preferences.routeTypes.map(value=>valueLabel("route",value,locale)).join(", "),profile.preferences.routeRegions.map(value=>valueLabel("routeRegion",value,locale)).join(", "),profile.preferences.routeCountries.map(value=>valueLabel("country",value,locale)).join(", ")].filter(Boolean).join(" · ");
-    const availability = profile.preferences.availability.type
-      ? valueLabel("availability",profile.preferences.availability.type,locale) + (profile.preferences.availability.date ? ` · ${profile.preferences.availability.date}` : "")
-      : "";
-    const shiftParts = [
-      ["dayShift",profile.preferences.shifts.day],
-      ["nightShift",profile.preferences.shifts.night],
-      ["weekends",profile.preferences.shifts.weekends]
-    ].filter(([,value])=>value).map(([key,value])=>`${t(key,locale)}: ${valueLabel("pref",value,locale)}`);
-    const operationRows = cvOperationRows(profile,locale,mode);
-    const qualificationRows = [
-      {code:"ce",key:"ceStatus",value:q.ce},
-      {code:"cpc",key:"cpcStatus",value:q.cpc},
-      {code:"tachograph",key:"tachoStatus",value:q.tachograph},
-      {code:"adr",key:"adrStatus",value:q.adr}
-    ].filter(item=>item.value.status && !(mode === "short" && item.code === "adr" && item.value.status === "absent"))
-      .map(item=>({key:t(item.key,locale),value:formatQualification({...item.value,status:model.effectiveQualificationStatus(item.value)},item.code,locale,false)}));
-    const preferenceRows = mode === "short"
-      ? [
-          {key:t("base",locale),value:base},
-          {key:t("routeType",locale),value:routes},
-          {key:t("availabilityRow",locale),value:availability}
-        ]
-      : [
-          {key:t("base",locale),value:base},
-          {key:t("routeType",locale),value:routes},
-          {key:t("rotation",locale),value:profile.preferences.rotation ? valueLabel("rotation",profile.preferences.rotation,locale) : ""},
-          {key:t("homeTime",locale),value:profile.preferences.homeTime ? valueLabel("homeTime",profile.preferences.homeTime,locale) : ""},
-          {key:t("conditions",locale),value:shiftParts.join("; ")},
-          {key:t("overnights",locale),value:profile.preferences.overnights ? valueLabel("overnight",profile.preferences.overnights,locale) : ""},
-          {key:t("availabilityRow",locale),value:availability},
-          {key:t("trainingRow",locale),value:profile.training.map(value=>valueLabel("training",value,locale)).join(", ")}
-        ];
-    return [
-      {id:"qualifications",title:t("qualifications",locale),rows:qualificationRows},
-      {id:"experience",title:t("experience",locale),rows:[{key:t("actualExperience",locale),value:profile.experience.ceRange ? valueLabel("experience",profile.experience.ceRange,locale) : ""},{key:t("equipmentRow",locale),value:equipment},{key:t("cargoRow",locale),value:cargo},...operationRows]},
-      {id:"languages",title:t("languages",locale),rows:[{key:t("workingLanguageRow",locale),value:languages}]},
-      {id:"preferences",title:t("preferences",locale),rows:preferenceRows},
-      {id:"history",title:t("history",locale),history:profile.experience.employmentHistory.filter(entry=>entry.employer || entry.role || entry.startMonth || entry.endMonth || entry.summary)},
-      {id:"contact",title:t("contact",locale),rows:[
-        {key:t("contact",locale),value:profile.privateIdentity.contact.type && profile.privateIdentity.contact.value ? `${valueLabel("contact",profile.privateIdentity.contact.type,locale)}: ${profile.privateIdentity.contact.value}` : ""},
-        {key:t("bestTime",locale),value:profile.privateIdentity.contact.bestTime}
-      ]}
-    ];
+    const projection = projector.publicProjection(dto,locale,{today:model.localDateString()});
+    titleElement.textContent = projection.title;
+    badgeElement.textContent = projection.badge;
+    metadataElement.textContent = projection.metadata.map(item=>`${item.label}: ${item.value}`).join(" · ");
+    renderProjectionSections(grid,projection);
+    return projection;
   }
 
   function selectedCvSections(){ return [...document.querySelectorAll('input[name="cvSection"]:checked')].map(input=>input.value); }
@@ -719,41 +635,55 @@
     document.querySelectorAll('input[name="cvSection"]').forEach(input=>{ input.checked = settings.sections.includes(input.value); });
   }
 
+  function exportValidationMessage(validation,uiLocale){
+    return output.exportValidationMessage(validation,uiLocale,{
+      format:formatter,
+      message:(locale,key)=>catalogs.message(locale,key)
+    });
+  }
+
+  function rejectInvalidExport(validation){
+    const message = exportValidationMessage(validation,state.lang);
+    document.getElementById("exportSummary").textContent = message;
+    toast(message);
+    state.step=5;
+    renderStep();
+    document.getElementById("builder").scrollIntoView({behavior:"smooth"});
+  }
+
   function renderCV(){
     const mode = selectedCvMode();
     const settings = model.getAddressedCVSettings(state.profile,mode);
     const locale = settings.locale;
     const selected = settings.sections;
     const recipient = settings.recipient;
-    const title = state.profile.privateIdentity.cvName || "Driver C+E";
-    document.getElementById("cvDocumentTitle").textContent = `${title} — C+E`;
+    const projection = projector.addressedProjection(state.profile,{
+      mode,
+      locale,
+      sections:selected,
+      recipient,
+      generatedDate:model.localDateString(),
+      today:model.localDateString()
+    });
+    state.cvProjection = projection;
+    document.getElementById("cvDocumentTitle").textContent = projection.title;
     const documentElement = document.getElementById("cvDocument");
     documentElement.classList.toggle("short",mode === "short");
     documentElement.classList.toggle("detailed",mode === "detailed");
     documentElement.dataset.cvMode = mode;
     applyRegionLocale(documentElement, locale);
-    const recipientLine = document.getElementById("cvRecipientLine"); recipientLine.hidden = !recipient; recipientLine.textContent = recipient ? `${t("recipientRow",locale)}: ${recipient}` : "";
-    document.getElementById("cvDate").textContent = `${t("generated",locale)}: ${model.localDateString()}`;
-    const grid = document.getElementById("cvGrid"); grid.replaceChildren();
-    cvSections(state.profile,locale,mode).filter(section=>selected.includes(section.id)).forEach(section=>{
-      if(section.id === "history"){
-        if(!section.history.length) return;
-        const block = node("section","document-section full"); block.appendChild(node("h4","",section.title));
-        section.history.forEach(entry=>{
-          const item = node("div","history-entry");
-          item.appendChild(node("strong","",[entry.role,entry.employer].filter(Boolean).join(" — ") || t("history",locale)));
-          item.appendChild(node("span","",[entry.startMonth,entry.endMonth].filter(Boolean).join(" — ")));
-          if(entry.summary) item.appendChild(node("p","",entry.summary));
-          block.appendChild(item);
-        });
-        grid.appendChild(block);
-      }else renderSection(grid,section.title,section.rows,section.id === "contact" ? "full" : "");
-    });
+    const recipientFact = projection.metadata.find(item=>item.id === "recipient");
+    const generatedFact = projection.metadata.find(item=>item.id === "generated");
+    const recipientLine = document.getElementById("cvRecipientLine");
+    recipientLine.hidden = !recipientFact;
+    recipientLine.textContent = recipientFact ? `${recipientFact.label}: ${recipientFact.value}` : "";
+    document.getElementById("cvDate").textContent = generatedFact ? `${generatedFact.label}: ${generatedFact.value}` : "";
+    renderProjectionSections(document.getElementById("cvGrid"),projection);
     const validation = model.validateAddressedCV(state.profile,{mode});
     const sectionNames = selected.map(id=>t(id,locale)).join(", ");
     document.getElementById("exportSummary").textContent = validation.valid
       ? `${t(mode === "short" ? "shortCv" : "detailedCv",locale)} · ${t("cvReady",locale)} · ${t("language",locale)}: ${locale.toUpperCase()} · ${t("sectionsSelected",locale)}: ${sectionNames || "—"}${recipient ? ` · ${t("recipientRow",locale)}: ${recipient}` : ""}`
-      : `${t("cvNeedsContact",locale)} · ${t("language",locale)}: ${locale.toUpperCase()} · ${t("sectionsSelected",locale)}: ${sectionNames || "—"}`;
+      : exportValidationMessage(validation,state.lang);
   }
 
   function renderOutputs(){
@@ -765,21 +695,14 @@
   function renderPublicOutput(){
     if(state.sharedRequest || !state.profile) return;
     const dto = model.buildPublicProfile(state.profile);
-    renderPublicDocument(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle"),document.getElementById("publicSelfDeclared"),dto,state.publicLocale);
-  }
-
-  function documentText(container,title,metadata = []){
-    const lines = [title,...metadata.filter(Boolean)];
-    container.querySelectorAll(".document-section").forEach(section=>{
-      const heading = section.querySelector("h4");
-      if(heading) lines.push(`\n${heading.textContent}`);
-      section.querySelectorAll(".fact-row").forEach(row=>{
-        const key = row.querySelector(".key"); const value = row.querySelector(".value");
-        if(key && value) lines.push(`${key.textContent}: ${value.textContent}`);
-      });
-      section.querySelectorAll(".history-entry").forEach(entry=>lines.push(entry.innerText.trim()));
-    });
-    return lines.join("\n");
+    state.publicProjection = renderPublicDocument(
+      document.getElementById("publicGrid"),
+      document.getElementById("publicDocumentTitle"),
+      document.getElementById("publicSelfDeclared"),
+      document.getElementById("publicDocumentMeta"),
+      dto,
+      state.publicLocale
+    );
   }
 
   async function copyText(text){
@@ -813,7 +736,14 @@
     if(!state.sharedRequest){ editor.hidden=false; intro.hidden=false; shared.hidden=true; return; }
     editor.hidden=true; intro.hidden=true; shared.hidden=false;
     document.getElementById("sharedTitle").textContent = state.sharedProfile.displayName || "Driver C+E";
-    renderPublicDocument(document.getElementById("sharedGrid"),document.getElementById("sharedDocumentTitle"),document.getElementById("sharedSelfDeclared"),state.sharedProfile,state.publicLocale);
+    state.sharedProjection = renderPublicDocument(
+      document.getElementById("sharedGrid"),
+      document.getElementById("sharedDocumentTitle"),
+      document.getElementById("sharedSelfDeclared"),
+      document.getElementById("sharedDocumentMeta"),
+      state.sharedProfile,
+      state.publicLocale
+    );
   }
 
   document.getElementById("langSelect").addEventListener("change",event=>{
@@ -863,7 +793,7 @@
   }));
   document.getElementById("copyPublicTextBtn").addEventListener("click",()=>{
     if(!ensureDraft()) return;
-    copyText(documentText(document.getElementById("publicGrid"),document.getElementById("publicDocumentTitle").textContent));
+    copyText(output.projectionText(state.publicProjection));
   });
   document.getElementById("copyPreviewLinkBtn").addEventListener("click",()=>{
     if(!ensureDraft()) return;
@@ -874,16 +804,13 @@
     copyText(url.toString()).then(success=>{if(success) toast(t("previewReady"));});
   });
   document.getElementById("copyCvBtn").addEventListener("click",()=>{
-    if(!model.validateAddressedCV(state.profile,{mode:selectedCvMode()}).valid){toast(t("cvIncomplete"));state.step=5;renderStep();document.getElementById("builder").scrollIntoView({behavior:"smooth"});return;}
-    const recipientLine = document.getElementById("cvRecipientLine");
-    copyText(documentText(
-      document.getElementById("cvGrid"),
-      document.getElementById("cvDocumentTitle").textContent,
-      [recipientLine.hidden ? "" : recipientLine.textContent,document.getElementById("cvDate").textContent]
-    ));
+    const validation = model.validateAddressedCV(state.profile,{mode:selectedCvMode()});
+    if(!validation.valid){rejectInvalidExport(validation);return;}
+    copyText(output.projectionText(state.cvProjection));
   });
   document.getElementById("printCvBtn").addEventListener("click",()=>{
-    if(!model.validateAddressedCV(state.profile,{mode:selectedCvMode()}).valid){toast(t("cvIncomplete"));state.step=5;renderStep();document.getElementById("builder").scrollIntoView({behavior:"smooth"});return;}
+    const validation = model.validateAddressedCV(state.profile,{mode:selectedCvMode()});
+    if(!validation.valid){rejectInvalidExport(validation);return;}
     toast(t("printHint")); setTimeout(()=>window.print(),250);
   });
   document.getElementById("deleteDraftBtn").addEventListener("click",()=>{

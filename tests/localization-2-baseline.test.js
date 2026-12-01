@@ -5,6 +5,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const model = require("../cv/cv-model.js");
+const format = require("../i18n/format.js");
+const output = require("../cv/cv-output.js");
+const catalogData = require("../i18n/catalog-bundles.js");
+const catalogs = require("../i18n/catalog-bridge.js").createBridge(catalogData);
 
 const fixtureRoot = path.join(__dirname, "fixtures", "localization-2");
 const profiles = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "profiles.json"), "utf8"));
@@ -126,24 +130,28 @@ test("UI, short, detailed and public locales remain separate compatibility axes"
   assert.equal(sharedUrl.searchParams.get("lang"), "uk");
 });
 
-test("addressed CV validation and the current generic export feedback are frozen", ()=>{
+test("addressed CV gates stay compatible while export feedback reports actual localized reasons", ()=>{
   const valid = model.validateAddressedCV(clone(profiles.validAddressedCv), {mode:"short"});
   const incomplete = model.validateAddressedCV(clone(profiles.incompleteAddressedCvWithValidContact), {mode:"short"});
   assert.deepEqual(valid, snapshots.addressedValidation.valid);
   assert.deepEqual(incomplete, snapshots.addressedValidation.incompleteWithValidContact);
   assert.equal(incomplete.errors.includes("contact"), false, "the fixture contact itself is valid");
+  const feedback = output.exportValidationMessage(incomplete,"ru",{
+    format,
+    message:(locale,key)=>catalogs.message(locale,key)
+  });
+  assert.ok(feedback.includes(catalogs.message("ru","validation.qualification_cpc")));
+  assert.equal(feedback.includes(catalogs.message("ru","validation.contact")),false);
 
   for(const handler of ["copyCvBtn", "printCvBtn"]){
     const start = appSource.indexOf(`getElementById("${handler}")`);
     assert.notEqual(start, -1, `${handler} exists`);
     const block = appSource.slice(start, start + 650);
     assert.match(block, /validateAddressedCV/);
-    assert.match(block, /toast\(t\("cvIncomplete"\)\)/, `${handler} keeps the generic baseline error`);
+    assert.match(block, /rejectInvalidExport\(validation\)/, `${handler} reports model validation reasons`);
   }
   const copyHandler = appSource.slice(appSource.indexOf('getElementById("copyCvBtn")'), appSource.indexOf('getElementById("printCvBtn")'));
-  assert.match(copyHandler, /cvRecipientLine/);
-  assert.match(copyHandler, /documentText\(/);
-  assert.match(copyHandler, /cvDate/);
+  assert.match(copyHandler, /output\.projectionText\(state\.cvProjection\)/);
   assert.match(appSource, /printCvBtn[\s\S]{0,500}setTimeout\(\(\)=>window\.print\(\),250\)/);
 });
 
