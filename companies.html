@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-i18n-page="companies">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Roadline — Companies</title>
-  <meta name="description" content="For companies: direct access to verified drivers & operators.">
+  <title data-i18n="companiesPageTitle">Roadline — Companies</title>
+  <meta name="description" content="For companies: direct access to verified drivers & operators." data-i18n-content="companiesDescription">
 
   <style>
     :root{ --bg:#0b0c10; --text:#f2f3f5; --muted:#a9afbd; --line:#242a38; }
@@ -81,39 +81,39 @@
   <div class="nav">
     <div class="brand">
       <div class="name">Roadline</div>
-      <div class="date">Companies • 14.12.2025</div>
+      <div class="date" data-i18n="companiesDate">Companies • 14.12.2025</div>
     </div>
     <div class="menu">
-      <a href="index.html">Home</a>
-      <a href="drivers.html">Drivers & Operators</a>
-      <a class="active" href="companies.html">Companies</a>
-      <a href="index.html#standards">Standards</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="index.html" data-i18n="navHome">Home</a>
+      <a href="drivers.html" data-i18n="driversTitle">Drivers & Operators</a>
+      <a class="active" href="companies.html" aria-current="page" data-i18n="navCompanies">Companies</a>
+      <a href="index.html#standards" data-i18n="navStandards">Standards</a>
+      <a href="index.html#contact" data-i18n="navContact">Contact</a>
     </div>
   </div>
 
   <div class="topbar">
-    <h1>Companies / Employers</h1>
-    <p class="strong">Direct access to verified professionals.</p>
-    <p>No agencies. No mass flow. Standards first.</p>
+    <h1 data-i18n="companiesTitle">Companies / Employers</h1>
+    <p class="strong" data-i18n="companiesLeadStrong">Direct access to verified professionals.</p>
+    <p data-i18n="companiesLeadCopy">No agencies. No mass flow. Standards first.</p>
   </div>
 
   <div class="card">
-    <h2>Who this is for</h2>
-    <p class="strong">For serious employers who need reliable drivers & operators.</p>
-    <p>Transport and construction companies, fleet owners, subcontractors.</p>
+    <h2 data-i18n="companiesAudienceTitle">Who this is for</h2>
+    <p class="strong" data-i18n="companiesAudienceStrong">For serious employers who need reliable drivers & operators.</p>
+    <p data-i18n="companiesAudienceCopy">Transport and construction companies, fleet owners, subcontractors.</p>
   </div>
 
   <div class="card">
-    <h2>What Roadline gives you</h2>
-    <p>Access to professionals with real experience. Clear expectations. Direct communication.</p>
-    <p>No посредников. No “empty profiles”.</p>
+    <h2 data-i18n="companiesValueTitle">What Roadline gives you</h2>
+    <p data-i18n="companiesValueCopy">Access to professionals with real experience. Clear expectations. Direct communication.</p>
+    <p data-i18n="companiesValueCaution">No посредников. No “empty profiles”.</p>
   </div>
 
   <div class="card">
-    <h2>Next step</h2>
-    <p class="strong">Write one short message:</p>
-    <p>Company • countries • type of work • requirements • start date.</p>
+    <h2 data-i18n="companiesNextTitle">Next step</h2>
+    <p class="strong" data-i18n="companiesNextStrong">Write one short message:</p>
+    <p data-i18n="companiesNextCopy">Company • countries • type of work • requirements • start date.</p>
     <p class="strong">hello@roadline.pro</p>
   </div>
 
@@ -123,5 +123,7 @@
   </div>
 
 </div>
+<script src="i18n/runtime.js"></script>
+<script src="i18n/site.js"></script>
 </body>
 </html>

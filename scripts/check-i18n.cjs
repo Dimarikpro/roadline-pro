@@ -191,6 +191,17 @@ function validateContract(contract, registry){
     for(const surface of surfaces){
       if(!registry.surfaces.includes(surface)) throw validationError(`namespace ${name} has unknown surface ${surface}`);
     }
+    if(namespace.approvedLocales !== undefined){
+      const approvedLocales = uniqueStrings(namespace.approvedLocales, `namespace ${name}.approvedLocales`);
+      if(approvedLocales.length === 0) throw validationError(`namespace ${name}.approvedLocales cannot be empty`);
+      for(const locale of approvedLocales){
+        const localeEntry = registry.locales[locale];
+        if(!localeEntry) throw validationError(`namespace ${name} approves unknown locale ${locale}`);
+        if(!surfaces.some(surface=>localeEntry.enabled && localeEntry.enabled[surface] === true)){
+          throw validationError(`namespace ${name} approves locale ${locale} without an enabled surface`);
+        }
+      }
+    }
     uniqueStrings(namespace.requiredKeys, `namespace ${name}.requiredKeys`);
     if(!isPlainObject(namespace.placeholders)) throw validationError(`namespace ${name}.placeholders must be an object`);
     const requiredKeySet = new Set(namespace.requiredKeys);
@@ -217,7 +228,7 @@ function validateContract(contract, registry){
   }
 
   if(!isPlainObject(contract.bundles)) throw validationError("catalog contract must define surface bundles");
-  for(const requiredSurface of ["cv", "public"]){
+  for(const requiredSurface of ["ui", "cv", "public"]){
     if(!Array.isArray(contract.bundles[requiredSurface])){
       throw validationError(`catalog contract must define the ${requiredSurface} bundle`);
     }
@@ -318,8 +329,12 @@ function validateRegistry(registry, contract, root){
     }
     for(const [namespace, namespaceContract] of Object.entries(contract.namespaces)){
       if(namespaceContract.legal) continue;
-      const needed = namespaceContract.surfaces.some(surface=>locale.enabled[surface]);
+      const approved = !Array.isArray(namespaceContract.approvedLocales) || namespaceContract.approvedLocales.includes(key);
+      const needed = approved && namespaceContract.surfaces.some(surface=>locale.enabled[surface]);
       if(needed && !locale.catalogs[namespace]) throw validationError(`enabled locale ${key} is missing the ${namespace} catalog path`);
+      if(!approved && locale.catalogs[namespace]){
+        throw validationError(`locale ${key} registers unapproved ${namespace} catalog path`);
+      }
     }
   }
 

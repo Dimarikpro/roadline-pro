@@ -11,5 +11,6 @@ Static Roadline website with Roadline CV 2.0 in `cv/`.
 - Optional loading/unloading, manual pallet-jack and truck-mounted-forklift facts keep experience, self-declared training/authorisation and willingness separate. They appear only in targeted CVs, not in the public preview DTO.
 - Validate the Localization 2.0 registry and any present catalogs with `node scripts/check-i18n.cjs`.
 - Run all model, privacy, locale and print-contract tests with `node --test tests/*.test.js`.
+- Home and Drivers use the approved RU/PL/EN/UK landing catalogs; Companies intentionally falls back to its approved EN-only catalog.
 
 The public preview is produced by an explicit allowlist. It excludes private identity, contacts, employers, exact availability dates and document details. The preview URL is an encoded static snapshot, not encryption or revocable publication.

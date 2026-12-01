@@ -62,6 +62,7 @@
       "catalogs": {
         "common": "./catalogs/en/common.json",
         "landing": "./catalogs/en/landing.json",
+        "companies": "./catalogs/en/companies.json",
         "cv": "./catalogs/en/cv.json",
         "public": "./catalogs/en/public.json",
         "terms": "./catalogs/en/terms.json"
