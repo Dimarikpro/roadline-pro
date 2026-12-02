@@ -98,7 +98,11 @@
         "cv": false,
         "public": false
       },
-      "catalogs": {}
+      "catalogs": {
+        "common": "./catalogs/de/common.json",
+        "cv": "./catalogs/de/cv.json",
+        "terms": "./catalogs/de/terms.json"
+      }
     }
   }
 }
