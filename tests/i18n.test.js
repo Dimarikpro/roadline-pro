@@ -55,7 +55,11 @@ test("locale registry is the single explicit allowlist and keeps de disabled", (
     assert.equal(registry.locales[locale].catalog, locale);
   }
   assert.deepEqual(registry.locales.de.enabled, {ui:false, cv:false, public:false});
-  assert.deepEqual(registry.locales.de.catalogs, {});
+  assert.deepEqual(registry.locales.de.catalogs, {
+    common:"./catalogs/de/common.json",
+    cv:"./catalogs/de/cv.json",
+    terms:"./catalogs/de/terms.json"
+  });
 });
 
 test("normalization handles aliases and regional tags without accepting unsafe input", ()=>{
@@ -348,8 +352,8 @@ test("repository validator requires every approved Task 04 catalog without a mis
   assert.deepEqual(summary, {
     locales:5,
     enabledLocales:4,
-    registeredCatalogs:21,
-    validatedCatalogs:21,
+    registeredCatalogs:24,
+    validatedCatalogs:24,
     transitionalMissingCatalogs:0,
     conceptGroups:23,
     concepts:121
@@ -383,7 +387,7 @@ test("registry validation rejects bad tags, aliases, traversal and enabled de", 
     [draft=>{ draft.aliases["../"] = "uk"; }, /invalid locale alias/],
     [draft=>{ draft.locales.en.catalogs.common = "./catalogs/../outside.json"; }, /unsafe path/],
     [draft=>{ draft.locales.pl.catalogs.companies = "./catalogs/pl/companies.json"; }, /unapproved companies catalog path/],
-    [draft=>{ draft.locales.de.enabled.ui = true; }, /missing the common catalog path|de must remain disabled/]
+    [draft=>{ draft.locales.de.enabled.ui = true; }, /missing the landing catalog path|de must remain disabled/]
   ];
   for(const [mutate, expected] of cases){
     const draft = clone(registry);
