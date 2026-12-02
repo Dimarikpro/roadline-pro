@@ -152,7 +152,15 @@ test("addressed CV gates stay compatible while export feedback reports actual lo
   }
   const copyHandler = appSource.slice(appSource.indexOf('getElementById("copyCvBtn")'), appSource.indexOf('getElementById("printCvBtn")'));
   assert.match(copyHandler, /output\.projectionText\(state\.cvProjection\)/);
-  assert.match(appSource, /printCvBtn[\s\S]{0,500}setTimeout\(\(\)=>window\.print\(\),250\)/);
+  const printHandler = appSource.slice(appSource.indexOf('getElementById("printCvBtn")'), appSource.indexOf('getElementById("deleteDraftBtn")'));
+  assert.match(printHandler, /addEventListener\("click",async\(\)=>/);
+  assert.match(printHandler, /validateAddressedCV[\s\S]*await preparePrintDocument\(\)[\s\S]*window\.print\(\)/);
+  assert.doesNotMatch(printHandler, /setTimeout/);
+  const printPreparation = appSource.slice(appSource.indexOf("async function preparePrintDocument"), appSource.indexOf("function ensureDraft"));
+  assert.match(printPreparation, /renderCV\(\)/);
+  assert.match(printPreparation, /document\.fonts\.ready/);
+  assert.match(printPreparation, /await waitForRender\(\)/);
+  assert.doesNotMatch(printPreparation, /safeSet|localStorage|patchAddressedCVSettings/);
 });
 
 test("unsupported stored de is fixed on landing while the CV locale allowlist remains compatible", ()=>{
