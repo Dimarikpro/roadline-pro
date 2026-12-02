@@ -33,6 +33,14 @@ function buildData(rootDirectory){
     defaultLocale:registry.defaultLocale,
     aliases:registry.aliases,
     locales:localeTags,
+    localeMeta:Object.fromEntries(localeTags.map(locale=>[
+      locale,
+      {
+        autonym:registry.locales[locale].autonym,
+        direction:registry.locales[locale].direction,
+        enabled:{...registry.locales[locale].enabled}
+      }
+    ])),
     bundles:contract.bundles,
     requiredKeys:Object.fromEntries(catalogNamespaces.map(namespace=>[
       namespace,

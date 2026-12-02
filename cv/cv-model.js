@@ -12,7 +12,6 @@
   const PROFESSION_CODE = "truck_driver_ce";
   const SHARE_VERSION = 3;
   const LEGACY_SHARE_VERSIONS = new Set([1, 2]);
-  const LOCALES = new Set(["ru", "uk", "en", "pl"]);
   const QUALIFICATION_STATUSES = new Set(["", "valid", "expired", "pending", "absent", "unknown"]);
   const EXPERIENCE_RANGES = new Set(["", "none", "lt_6m", "6_12m", "1_2y", "2_5y", "5y_plus"]);
   const EXPERIENCE_LEVELS = new Set(["unknown", "learning", "assisted", "independent"]);
@@ -100,6 +99,20 @@
     return allowed.has(value) ? value : fallback;
   }
 
+  function localeValue(value, fallback = null){
+    if(typeof value !== "string") return fallback;
+    const trimmed = value.trim();
+    if(!trimmed || trimmed.length > 64) return fallback;
+    const parts = trimmed.split("-");
+    if(parts[0].toLowerCase() === "ua") parts[0] = "uk";
+    try{
+      const base = Intl.getCanonicalLocales(parts.join("-"))[0].split("-")[0].toLowerCase();
+      return /^[a-z]{2,8}$/.test(base) ? base : fallback;
+    }catch(_error){
+      return fallback;
+    }
+  }
+
   function cleanCountryCode(value){
     const code = cleanString(value, 16).toUpperCase();
     return /^[A-Z]{2}$/.test(code) ? code : "";
@@ -127,7 +140,7 @@
   }
 
   function createEmptyProfile(locale = "en", now){
-    const safeLocale = LOCALES.has(locale) ? locale : "en";
+    const safeLocale = localeValue(locale, "en");
     return {
       schemaVersion: SCHEMA_VERSION,
       professionCode: PROFESSION_CODE,
@@ -189,7 +202,7 @@
 
   function sanitizeProfile(raw, options = {}){
     const value = raw && typeof raw === "object" ? raw : {};
-    const locale = LOCALES.has(value.locale) ? value.locale : (LOCALES.has(options.locale) ? options.locale : "en");
+    const locale = localeValue(value.locale, localeValue(options.locale, "en"));
     const profile = createEmptyProfile(locale, options.now);
     profile.updatedAt = typeof value.updatedAt === "string" && !Number.isNaN(Date.parse(value.updatedAt))
       ? value.updatedAt
@@ -302,7 +315,7 @@
     function sanitizeCVSettings(rawSettings, mode){
       const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
       return {
-        locale:LOCALES.has(settings.locale) ? settings.locale : locale,
+        locale:localeValue(settings.locale, locale),
         sections:Array.isArray(settings.sections)
           ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
           : [...CV_DEFAULT_SECTIONS[mode]],
@@ -667,7 +680,7 @@
     const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
     profile.cvVariants.active = safeMode;
     profile.cvVariants[safeMode] = {
-      locale:LOCALES.has(settings.locale) ? settings.locale : profile.cvVariants[safeMode].locale,
+      locale:localeValue(settings.locale, profile.cvVariants[safeMode].locale),
       sections:Array.isArray(settings.sections)
         ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
         : [...profile.cvVariants[safeMode].sections],
@@ -685,10 +698,10 @@
     const safeMode = CV_MODES.has(mode) ? mode : (CV_MODES.has(variants.active) ? variants.active : "short");
     const current = variants[safeMode] && typeof variants[safeMode] === "object"
       ? variants[safeMode]
-      : createCVSettings(LOCALES.has(source.locale) ? source.locale : "en", safeMode);
+      : createCVSettings(localeValue(source.locale, "en"), safeMode);
     const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
     const next = {
-      locale:LOCALES.has(settings.locale) ? settings.locale : (LOCALES.has(current.locale) ? current.locale : "en"),
+      locale:localeValue(settings.locale, localeValue(current.locale, "en")),
       sections:Array.isArray(settings.sections)
         ? uniqueEnums(settings.sections, CV_SECTIONS, 6)
         : (Array.isArray(current.sections) ? [...current.sections] : [...CV_DEFAULT_SECTIONS[safeMode]]),

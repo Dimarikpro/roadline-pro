@@ -163,13 +163,17 @@ test("addressed CV gates stay compatible while export feedback reports actual lo
   assert.doesNotMatch(printPreparation, /safeSet|localStorage|patchAddressedCVSettings/);
 });
 
-test("unsupported stored de is fixed on landing while the CV locale allowlist remains compatible", ()=>{
+test("disabled DE stays out of selectors while its CV preference remains recoverable", ()=>{
   assert.match(landingSource, /i18n\/runtime\.js/);
   const siteSource = fs.readFileSync(path.join(__dirname, "..", "i18n", "site.js"), "utf8");
   assert.match(siteSource, /stored:storedLocale\(\)/);
   assert.doesNotMatch(siteSource, /localStorage\.removeItem|localStorage\.clear/);
-  assert.match(appSource, /const LOCALES = \["ru", "uk", "en", "pl"\]/);
-  assert.match(stateSource, /return LOCALES\.includes\(base\) \? base : null;/);
+  assert.match(appSource, /populateLocaleSelect\("cvLanguage", "cv", true\)/);
+  assert.match(appSource, /catalogs\.locale\(settings\.locale, "cv"\)/);
+  assert.match(stateSource, /normalizeLocale\(tag, allowedLocales = LOCALES\)/);
+  const disabledPreference = model.createEmptyProfile("en");
+  disabledPreference.cvVariants.short.locale = "de";
+  assert.equal(model.sanitizeProfile(disabledPreference).cvVariants.short.locale, "de");
   assert.ok(concepts.groups.language.some(entry=>entry.code === "de"), "German remains a professional language value, not a UI locale");
 });
 

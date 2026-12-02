@@ -18,19 +18,25 @@
   const SHARE_PARAM = "profile";
   const PUBLIC_LANG_PARAM = "lang";
   const STEP_COUNT = 6;
-  const LOCALES = ["ru", "uk", "en", "pl"];
 
   const catalogs = globalThis.RoadlineCatalogBridge;
   if(!catalogs) throw new Error("Roadline localization catalogs must load before cv.js.");
-  const projector = output.createProjector({
+  const localeCodes = surface=>catalogs.availableLocales(surface).map(entry=>entry.locale);
+  const cvProjector = output.createProjector({
     model,
     format:formatter,
-    message:(locale,key)=>catalogs.message(locale,key),
-    term:(locale,group,code)=>catalogs.term(locale,group,code)
+    message:(locale,key)=>catalogs.message(locale,key,"cv"),
+    term:(locale,group,code)=>catalogs.term(locale,group,code,"cv")
+  });
+  const publicProjector = output.createProjector({
+    model,
+    format:formatter,
+    message:(locale,key)=>catalogs.message(locale,key,"public"),
+    term:(locale,group,code)=>catalogs.term(locale,group,code,"public")
   });
 
-  function t(key, locale = state.lang){ return catalogs.message(locale, key); }
-  function valueLabel(group, code, locale = state.lang){ return catalogs.term(locale, group, code); }
+  function t(key, locale = state.lang, surface = "ui"){ return catalogs.message(locale, key, surface); }
+  function valueLabel(group, code, locale = state.lang){ return catalogs.term(locale, group, code, "ui"); }
   function node(tag, className, text){
     const element = document.createElement(tag);
     if(className) element.className = className;
@@ -38,6 +44,19 @@
     return element;
   }
   function option(value, label){ const item = document.createElement("option"); item.value = value; item.textContent = label; return item; }
+
+  function populateLocaleSelect(id, surface, autonyms){
+    const select = document.getElementById(id);
+    select.replaceChildren(...catalogs.availableLocales(surface).map(entry=>option(
+      entry.locale,
+      autonyms ? entry.autonym : (entry.locale === "uk" ? "UA" : entry.locale.toUpperCase())
+    )));
+  }
+
+  populateLocaleSelect("langSelect", "ui", false);
+  populateLocaleSelect("publicLanguage", "public", false);
+  populateLocaleSelect("sharedPublicLanguage", "public", false);
+  populateLocaleSelect("cvLanguage", "cv", true);
 
   let migrationNotice = false;
   function loadProfile(locale, storage){
@@ -74,7 +93,7 @@
     const safe = new URL(current.origin + current.pathname);
     safe.searchParams.set(SHARE_PARAM, model.encodePublicProfile(decoded.publicProfile));
     const requestedLocale = current.searchParams.get(PUBLIC_LANG_PARAM);
-    const normalizedRequestedLocale = lifecycle.normalizeLocale(requestedLocale);
+    const normalizedRequestedLocale = lifecycle.normalizeLocale(requestedLocale, localeCodes("public"));
     if(normalizedRequestedLocale) safe.searchParams.set(PUBLIC_LANG_PARAM, normalizedRequestedLocale);
     safe.hash = "public-profile";
     if(safe.href !== current.href) history.replaceState(null, "", safe);
@@ -88,10 +107,13 @@
     catch(_error){ storage = null; }
   }
   const bootstrap = initialRoute.shared
-    ? lifecycle.sharedBootstrap(location.href, navigator)
-    : lifecycle.editorBootstrap(location.href, storage, navigator, STEP_COUNT);
-  const initialLang = catalogs.locale(bootstrap.uiLocale);
-  const initialPublicLocale = catalogs.locale(bootstrap.publicLocale);
+    ? lifecycle.sharedBootstrap(location.href, navigator, {publicLocales:localeCodes("public")})
+    : lifecycle.editorBootstrap(location.href, storage, navigator, STEP_COUNT, {
+      uiLocales:localeCodes("ui"),
+      publicLocales:localeCodes("public")
+    });
+  const initialLang = catalogs.locale(bootstrap.uiLocale, "ui");
+  const initialPublicLocale = catalogs.locale(bootstrap.publicLocale, "public");
   const sharedProfile = initialRoute.shared ? loadShared(bootstrap.route, initialPublicLocale) : null;
   const state = {
     lang:initialLang,
@@ -136,7 +158,7 @@
 
   function applyTranslations(){
     document.documentElement.lang = state.lang;
-    document.documentElement.dir = lifecycle.direction(state.lang);
+    document.documentElement.dir = catalogs.direction(state.lang, "ui");
     document.querySelectorAll("[data-i18n]").forEach(element=>{ element.textContent = t(element.dataset.i18n); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(element=>{ element.placeholder = t(element.dataset.i18nPlaceholder); });
     document.querySelectorAll("[data-i18n-aria-label]").forEach(element=>{ element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel)); });
@@ -148,9 +170,9 @@
     document.getElementById("saveState").textContent = state.sharedRequest || !state.saveStatusKey ? "" : t(state.saveStatusKey);
   }
 
-  function applyRegionLocale(element, locale){
+  function applyRegionLocale(element, locale, surface){
     element.lang = locale;
-    element.dir = lifecycle.direction(locale);
+    element.dir = catalogs.direction(locale, surface);
   }
 
   function syncPublicLanguageControls(){
@@ -160,12 +182,12 @@
   }
 
   function setPublicLocale(locale){
-    const normalized = lifecycle.normalizeLocale(locale);
+    const normalized = lifecycle.normalizeLocale(locale, localeCodes("public"));
     if(!normalized) return;
-    state.publicLocale = normalized;
+    state.publicLocale = catalogs.locale(normalized, "public");
     if(state.sharedRequest){
-      state.lang = normalized;
-      history.replaceState(null, "", lifecycle.readerLocaleUrl(location.href, normalized));
+      state.lang = catalogs.locale(normalized, "ui");
+      history.replaceState(null, "", lifecycle.readerLocaleUrl(location.href, normalized, localeCodes("public")));
       applyTranslations();
       syncPublicLanguageControls();
       renderShared();
@@ -613,8 +635,8 @@
 
   function renderPublicDocument(grid,titleElement,badgeElement,metadataElement,dto,locale){
     const region = grid.closest ? grid.closest("article") : null;
-    applyRegionLocale(region || grid, locale);
-    const projection = projector.publicProjection(dto,locale,{today:model.localDateString()});
+    applyRegionLocale(region || grid, locale, "public");
+    const projection = publicProjector.publicProjection(dto,locale,{today:model.localDateString()});
     titleElement.textContent = projection.title;
     badgeElement.textContent = projection.badge;
     metadataElement.textContent = projection.metadata.map(item=>`${item.label}: ${item.value}`).join(" · ");
@@ -628,7 +650,7 @@
   function syncCvControls(mode){
     const settings = model.getAddressedCVSettings(state.profile,mode);
     document.querySelectorAll('input[name="cvMode"]').forEach(input=>{ input.checked = input.value === settings.mode; });
-    document.getElementById("cvLanguage").value = settings.locale;
+    document.getElementById("cvLanguage").value = catalogs.locale(settings.locale, "cv");
     document.getElementById("cvRecipient").value = settings.recipient;
     document.querySelectorAll('input[name="cvSection"]').forEach(input=>{ input.checked = settings.sections.includes(input.value); });
   }
@@ -652,10 +674,10 @@
   function renderCV(){
     const mode = selectedCvMode();
     const settings = model.getAddressedCVSettings(state.profile,mode);
-    const locale = settings.locale;
+    const locale = catalogs.locale(settings.locale, "cv");
     const selected = settings.sections;
     const recipient = settings.recipient;
-    const projection = projector.addressedProjection(state.profile,{
+    const projection = cvProjector.addressedProjection(state.profile,{
       mode,
       locale,
       sections:selected,
@@ -669,7 +691,7 @@
     documentElement.classList.toggle("short",mode === "short");
     documentElement.classList.toggle("detailed",mode === "detailed");
     documentElement.dataset.cvMode = mode;
-    applyRegionLocale(documentElement, locale);
+    applyRegionLocale(documentElement, locale, "cv");
     const recipientFact = projection.metadata.find(item=>item.id === "recipient");
     const generatedFact = projection.metadata.find(item=>item.id === "generated");
     const recipientLine = document.getElementById("cvRecipientLine");
@@ -678,9 +700,9 @@
     document.getElementById("cvDate").textContent = generatedFact ? `${generatedFact.label}: ${generatedFact.value}` : "";
     renderProjectionSections(document.getElementById("cvGrid"),projection);
     const validation = model.validateAddressedCV(state.profile,{mode});
-    const sectionNames = selected.map(id=>t(id,locale)).join(", ");
+    const sectionNames = selected.map(id=>t(id,locale,"cv")).join(", ");
     document.getElementById("exportSummary").textContent = validation.valid
-      ? `${t(mode === "short" ? "shortCv" : "detailedCv",locale)} · ${t("cvReady",locale)} · ${t("language",locale)}: ${locale.toUpperCase()} · ${t("sectionsSelected",locale)}: ${sectionNames || "—"}${recipient ? ` · ${t("recipientRow",locale)}: ${recipient}` : ""}`
+      ? `${t(mode === "short" ? "shortCv" : "detailedCv",locale,"cv")} · ${t("cvReady",locale,"cv")} · ${t("language",locale,"cv")}: ${locale.toUpperCase()} · ${t("sectionsSelected",locale,"cv")}: ${sectionNames || "—"}${recipient ? ` · ${t("recipientRow",locale,"cv")}: ${recipient}` : ""}`
       : exportValidationMessage(validation,state.lang);
   }
 
@@ -762,7 +784,7 @@
 
   document.getElementById("langSelect").addEventListener("change",event=>{
     if(state.sharedRequest){ setPublicLocale(event.target.value); return; }
-    const locale = lifecycle.normalizeLocale(event.target.value);
+    const locale = lifecycle.normalizeLocale(event.target.value, localeCodes("ui"));
     if(!locale) return;
     state.lang = locale;
     lifecycle.safeSet(storage, LANG_KEY, state.lang);
