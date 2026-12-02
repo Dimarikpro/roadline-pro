@@ -1,8 +1,11 @@
 (function initRoadlineCVModel(root, factory){
-  const api = factory();
+  const format = typeof module === "object" && module.exports
+    ? require("../i18n/format.js")
+    : root.RoadlineFormat;
+  const api = factory(format);
   if(typeof module === "object" && module.exports) module.exports = api;
   root.RoadlineCVModel = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function createRoadlineCVModel(){
+})(typeof globalThis !== "undefined" ? globalThis : this, function createRoadlineCVModel(format){
   "use strict";
 
   const SCHEMA_VERSION = 2;
@@ -85,7 +88,12 @@
 
   function cleanDate(value){
     const text = cleanString(value, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+    return format && format.isCalendarDate(text) ? text : "";
+  }
+
+  function cleanYearMonth(value){
+    const text = cleanString(value, 7);
+    return format && format.isYearMonth(text) ? text : "";
   }
 
   function enumValue(value, allowed, fallback = ""){
@@ -239,8 +247,8 @@
       profile.experience.employmentHistory = experience.employmentHistory.slice(0, 5).map(item=>({
         employer:cleanString(item && item.employer, 80),
         role:cleanString(item && item.role, 80),
-        startMonth:/^\d{4}-\d{2}$/.test(item && item.startMonth || "") ? item.startMonth : "",
-        endMonth:/^\d{4}-\d{2}$/.test(item && item.endMonth || "") ? item.endMonth : "",
+        startMonth:cleanYearMonth(item && item.startMonth),
+        endMonth:cleanYearMonth(item && item.endMonth),
         summary:cleanString(item && item.summary, 240)
       }));
     }
