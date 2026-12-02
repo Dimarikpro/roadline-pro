@@ -113,7 +113,7 @@ test("public preview has independent RU, PL, EN and UA language controls in edit
   assert.match(appSource, /state\.publicLocale/);
   assert.match(appSource, /state\.publicProjection = renderPublicDocument\([\s\S]{0,300}state\.publicLocale/);
   assert.match(appSource, /url\.searchParams\.set\(PUBLIC_LANG_PARAM,state\.publicLocale\)/);
-  assert.match(appSource, /normalizeLocale\(requestedLocale\)/);
+  assert.match(appSource, /normalizeLocale\(requestedLocale, localeCodes\("public"\)\)/);
   assert.match(appSource, /safe\.searchParams\.set\(PUBLIC_LANG_PARAM, normalizedRequestedLocale\)/);
 });
 

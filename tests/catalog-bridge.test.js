@@ -36,15 +36,20 @@ test("preloaded bridge switches all four locales synchronously and resolves UA a
   }
 });
 
-test("one missing requested catalog falls the complete locale package back to usable EN", ()=>{
+test("one missing CV catalog falls back only the complete CV package", ()=>{
   const incomplete = clone(data);
   delete incomplete.catalogs.pl.cv.copyCv;
   const bridge = createBridge(incomplete);
-  assert.equal(bridge.locale("pl"), "en");
-  assert.equal(bridge.message("pl", "heroTitle"), data.catalogs.en.common.heroTitle);
-  assert.equal(bridge.message("pl", "publicPreview"), data.catalogs.en.public.publicPreview);
-  assert.equal(bridge.term("pl", "status", "valid"), data.catalogs.en.terms["status.valid"]);
+  assert.equal(bridge.locale("pl", "ui"), "pl");
+  assert.equal(bridge.locale("pl", "cv"), "en");
+  assert.equal(bridge.locale("pl", "public"), "pl");
+  assert.equal(bridge.message("pl", "heroTitle", "ui"), data.catalogs.pl.common.heroTitle);
+  assert.equal(bridge.message("pl", "copyCv", "cv"), data.catalogs.en.cv.copyCv);
+  assert.equal(bridge.message("pl", "publicPreview", "public"), data.catalogs.pl.public.publicPreview);
+  assert.equal(bridge.term("pl", "status", "valid", "cv"), data.catalogs.en.terms["status.valid"]);
   assert.equal(bridge.isReady("pl", "cv"), false);
+  assert.equal(bridge.isReady("pl", "ui"), true);
+  assert.equal(bridge.isReady("pl", "public"), true);
 });
 
 test("professional option codes come only from the semantic concept registry", ()=>{
@@ -60,5 +65,5 @@ test("professional option codes come only from the semantic concept registry", (
 test("an incomplete EN fallback package fails closed during bootstrap", ()=>{
   const incomplete = clone(data);
   delete incomplete.catalogs.en.terms["status.valid"];
-  assert.throws(()=>createBridge(incomplete), /fallback catalog package is incomplete/i);
+  assert.throws(()=>createBridge(incomplete), /fallback (?:cv|public) catalog package is incomplete/i);
 });

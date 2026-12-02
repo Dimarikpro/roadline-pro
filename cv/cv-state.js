@@ -14,7 +14,7 @@
     step:"roadline_cv_step_v2"
   });
 
-  function normalizeLocale(tag){
+  function normalizeLocale(tag, allowedLocales = LOCALES){
     if(typeof tag !== "string") return null;
     const trimmed = tag.trim();
     if(!trimmed || trimmed.length > 64) return null;
@@ -22,7 +22,8 @@
     if(parts[0].toLowerCase() === "ua") parts[0] = "uk";
     try{
       const base = Intl.getCanonicalLocales(parts.join("-"))[0].split("-")[0].toLowerCase();
-      return LOCALES.includes(base) ? base : null;
+      const allowed = allowedLocales instanceof Set ? allowedLocales : new Set(allowedLocales);
+      return allowed.has(base) ? base : null;
     }catch(_error){
       return null;
     }
@@ -37,10 +38,10 @@
   function resolveLocale(options = {}){
     const candidates = [options.explicit, options.stored, ...navigatorLocales(options.navigator)];
     for(const candidate of candidates){
-      const locale = normalizeLocale(candidate);
+      const locale = normalizeLocale(candidate, options.allowedLocales || LOCALES);
       if(locale) return locale;
     }
-    return normalizeLocale(options.fallback) || "en";
+    return normalizeLocale(options.fallback, options.allowedLocales || LOCALES) || "en";
   }
 
   function safeGet(storage, key){
@@ -71,12 +72,13 @@
     });
   }
 
-  function sharedBootstrap(href, navigatorSource){
+  function sharedBootstrap(href, navigatorSource, options = {}){
     const current = route(href);
     const readerLocale = resolveLocale({
       explicit:current.requestedLocale,
       navigator:navigatorSource,
-      fallback:"en"
+      fallback:"en",
+      allowedLocales:options.publicLocales || LOCALES
     });
     return Object.freeze({
       mode:"shared",
@@ -87,22 +89,26 @@
     });
   }
 
-  function readerLocaleUrl(href, locale){
-    const normalized = normalizeLocale(locale);
+  function readerLocaleUrl(href, locale, allowedLocales = LOCALES){
+    const normalized = normalizeLocale(locale, allowedLocales);
     if(!normalized) return href;
     const url = new URL(href);
     url.searchParams.set("lang", normalized);
     return url.toString();
   }
 
-  function editorBootstrap(href, storage, navigatorSource, stepCount){
+  function editorBootstrap(href, storage, navigatorSource, stepCount, options = {}){
     const current = route(href);
     const uiLocale = resolveLocale({
       stored:safeGet(storage, KEYS.uiLocale),
       navigator:navigatorSource,
-      fallback:"en"
+      fallback:"en",
+      allowedLocales:options.uiLocales || LOCALES
     });
-    const publicLocale = normalizeLocale(safeGet(storage, KEYS.publicLocale)) || uiLocale;
+    const publicLocales = options.publicLocales || LOCALES;
+    const publicLocale = normalizeLocale(safeGet(storage, KEYS.publicLocale), publicLocales)
+      || normalizeLocale(uiLocale, publicLocales)
+      || resolveLocale({navigator:navigatorSource, fallback:"en", allowedLocales:publicLocales});
     const storedStep = Number(safeGet(storage, KEYS.step));
     const validStep = Number.isInteger(storedStep) && storedStep >= 0 && storedStep < stepCount;
     return Object.freeze({

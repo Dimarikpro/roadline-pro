@@ -5,8 +5,6 @@
   if(typeof module === "object" && module.exports) module.exports = api;
   else root.RoadlineCatalogBridge = api.createBridge(root.RoadlineCatalogData);
 })(typeof globalThis !== "undefined" ? globalThis : this, function(){
-  const REQUIRED_NAMESPACES = ["common", "cv", "public", "terms"];
-
   function isObject(value){
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
   }
@@ -43,27 +41,31 @@
     const data = deepFreeze(rawData);
     const localeSet = new Set(data.locales);
     if(!localeSet.has(data.defaultLocale)) throw new Error("The fallback catalog locale is unavailable.");
-    const fallbackCatalogs = data.catalogs[data.defaultLocale];
-    if(!isObject(fallbackCatalogs)) throw new Error("The fallback catalog package is unavailable.");
-    for(const namespace of REQUIRED_NAMESPACES){
-      if(!isObject(fallbackCatalogs[namespace])) throw new Error(`Fallback namespace ${namespace} is unavailable.`);
-      if(!isObject(data.requiredKeys) || !Array.isArray(data.requiredKeys[namespace])){
-        throw new Error(`Required key contract for ${namespace} is unavailable.`);
-      }
-      const expected = Object.fromEntries(data.requiredKeys[namespace].map(key=>[key, true]));
-      if(!sameKeys(fallbackCatalogs[namespace], expected)) throw new Error("The fallback catalog package is incomplete.");
+    if(!isObject(data.bundles) || !isObject(data.requiredKeys)) throw new Error("Catalog bundle contracts are unavailable.");
+    const surfaces = Object.keys(data.bundles);
+    const localeMeta = isObject(data.localeMeta) ? data.localeMeta : {};
+
+    function completeNamespace(locale, namespace){
+      const catalogs = data.catalogs[locale];
+      const required = data.requiredKeys[namespace];
+      return isObject(catalogs) && Array.isArray(required) && isObject(catalogs[namespace]) &&
+        sameKeys(catalogs[namespace], Object.fromEntries(required.map(key=>[key, true]))) &&
+        Object.values(catalogs[namespace]).every(message=>typeof message === "string" && message.length > 0);
     }
 
-    const completeLocales = new Set();
-    for(const locale of data.locales){
-      const catalogs = data.catalogs[locale];
-      if(!isObject(catalogs)) continue;
-      if(REQUIRED_NAMESPACES.every(namespace=>
-        isObject(catalogs[namespace]) && sameKeys(catalogs[namespace], Object.fromEntries(data.requiredKeys[namespace].map(key=>[key, true]))) &&
-        Object.values(catalogs[namespace]).every(message=>typeof message === "string" && message.length > 0)
-      )) completeLocales.add(locale);
+    const readyBySurface = new Map();
+    for(const surface of surfaces){
+      const namespaces = data.bundles[surface];
+      if(!Array.isArray(namespaces) || namespaces.length === 0) throw new Error(`Bundle ${surface} is invalid.`);
+      const ready = new Set();
+      for(const locale of data.locales){
+        const meta = localeMeta[locale];
+        const enabled = meta ? isObject(meta.enabled) && meta.enabled[surface] === true : true;
+        if(enabled && namespaces.every(namespace=>completeNamespace(locale, namespace))) ready.add(locale);
+      }
+      if(!ready.has(data.defaultLocale)) throw new Error(`The fallback ${surface} catalog package is incomplete.`);
+      readyBySurface.set(surface, ready);
     }
-    if(!completeLocales.has(data.defaultLocale)) throw new Error("The fallback catalog package is incomplete.");
 
     const conceptIndex = new Map();
     if(!isObject(data.concepts) || data.concepts.schemaVersion !== 1 || !isObject(data.concepts.groups)){
@@ -84,30 +86,41 @@
       }
     }
 
-    function locale(requested){
-      const candidate = canonicalBase(requested, data.aliases || {});
-      return candidate && completeLocales.has(candidate) ? candidate : data.defaultLocale;
+    function assertSurface(surface){
+      if(!readyBySurface.has(surface)) throw new Error(`Unknown localization surface: ${String(surface)}`);
+      return surface;
     }
 
-    function lookup(messageLocale, key){
+    function locale(requested, surface = "ui"){
+      assertSurface(surface);
+      const candidate = canonicalBase(requested, data.aliases || {});
+      return candidate && readyBySurface.get(surface).has(candidate) ? candidate : data.defaultLocale;
+    }
+
+    function lookup(messageLocale, key, surface){
       const catalogs = data.catalogs[messageLocale];
-      for(const namespace of ["common", "cv", "public"]){
-        if(Object.prototype.hasOwnProperty.call(catalogs[namespace], key)) return catalogs[namespace][key];
+      const preferred = surface === "cv"
+        ? ["common", "cv"]
+        : surface === "public"
+          ? ["common", "public"]
+          : ["common", "landing", "companies", "cv", "public"];
+      for(const namespace of preferred){
+        if(isObject(catalogs[namespace]) && Object.prototype.hasOwnProperty.call(catalogs[namespace], key)) return catalogs[namespace][key];
       }
       return null;
     }
 
-    function message(requestedLocale, key){
+    function message(requestedLocale, key, surface = "ui"){
       if(typeof key !== "string" || !key) return String(key || "");
-      const selected = locale(requestedLocale);
-      return lookup(selected, key) || lookup(data.defaultLocale, key) || key;
+      const selected = locale(requestedLocale, surface);
+      return lookup(selected, key, surface) || key;
     }
 
-    function term(requestedLocale, group, code){
+    function term(requestedLocale, group, code, surface = "cv"){
       const id = conceptIndex.get(`${group}\u0000${String(code === undefined ? "" : code)}`);
-      if(!id) return String(code || message(requestedLocale, "unknown"));
-      const selected = locale(requestedLocale);
-      return data.catalogs[selected].terms[id] || data.catalogs[data.defaultLocale].terms[id] || id;
+      if(!id) return String(code || message(requestedLocale, "unknown", surface));
+      const selected = locale(requestedLocale, surface);
+      return isObject(data.catalogs[selected].terms) && data.catalogs[selected].terms[id] || id;
     }
 
     function codes(group){
@@ -117,12 +130,28 @@
     }
 
     function isReady(requestedLocale, surface){
+      if(!readyBySurface.has(surface)) return false;
       const selected = canonicalBase(requestedLocale, data.aliases || {});
-      const namespaces = data.bundles[surface];
-      return Boolean(selected && completeLocales.has(selected) && Array.isArray(namespaces) && namespaces.every(namespace=>isObject(data.catalogs[selected][namespace])));
+      return Boolean(selected && readyBySurface.get(surface).has(selected));
     }
 
-    return Object.freeze({locale, message, term, codes, isReady, data});
+    function availableLocales(surface){
+      assertSurface(surface);
+      return Object.freeze(data.locales
+        .filter(localeCode=>readyBySurface.get(surface).has(localeCode))
+        .map(localeCode=>Object.freeze({
+          locale:localeCode,
+          autonym:localeMeta[localeCode] && localeMeta[localeCode].autonym || localeCode.toUpperCase(),
+          direction:localeMeta[localeCode] && localeMeta[localeCode].direction || "ltr"
+        })));
+    }
+
+    function direction(requestedLocale, surface = "ui"){
+      const selected = locale(requestedLocale, surface);
+      return localeMeta[selected] && localeMeta[selected].direction || "ltr";
+    }
+
+    return Object.freeze({locale, message, term, codes, isReady, availableLocales, direction, data});
   }
 
   return Object.freeze({createBridge});
