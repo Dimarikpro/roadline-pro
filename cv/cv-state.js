@@ -87,6 +87,14 @@
     });
   }
 
+  function readerLocaleUrl(href, locale){
+    const normalized = normalizeLocale(locale);
+    if(!normalized) return href;
+    const url = new URL(href);
+    url.searchParams.set("lang", normalized);
+    return url.toString();
+  }
+
   function editorBootstrap(href, storage, navigatorSource, stepCount){
     const current = route(href);
     const uiLocale = resolveLocale({
@@ -119,6 +127,7 @@
     safeRemove,
     route,
     sharedBootstrap,
+    readerLocaleUrl,
     editorBootstrap,
     direction
   });
