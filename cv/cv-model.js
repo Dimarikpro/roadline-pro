@@ -443,11 +443,19 @@
 
   function publicAvailability(availability){
     if(!availability || !AVAILABILITY_TYPES.has(availability.type) || !availability.type) return { type:"unknown", period:"" };
+    let period = "";
+    if(availability.type === "date"){
+      const rawPeriod = typeof availability.period === "string" ? availability.period : "";
+      period = /^\d{4}-\d{2}$/.test(rawPeriod) ? cleanYearMonth(rawPeriod) : "";
+      if(!period){
+        const rawDate = typeof availability.date === "string" ? availability.date : "";
+        const legacyDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? cleanDate(rawDate) : "";
+        if(legacyDate) period = legacyDate.slice(0, 7);
+      }
+    }
     return {
       type:availability.type,
-      period:availability.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(availability.date || "")
-        ? availability.date.slice(0, 7)
-        : ""
+      period
     };
   }
 

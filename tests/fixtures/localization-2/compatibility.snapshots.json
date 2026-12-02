@@ -76,6 +76,6 @@
   },
   "publicAvailabilityMonth": {
     "beforeShareRoundTrip": {"type": "date", "period": "2027-01"},
-    "afterShareRoundTripKnownDeviation": {"type": "date", "period": ""}
+    "afterShareRoundTrip": {"type": "date", "period": "2027-01"}
   }
 }

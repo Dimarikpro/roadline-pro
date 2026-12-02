@@ -165,9 +165,7 @@
     state.publicLocale = normalized;
     if(state.sharedRequest){
       state.lang = normalized;
-      const url = new URL(location.href);
-      url.searchParams.set(PUBLIC_LANG_PARAM, normalized);
-      history.replaceState(null, "", url);
+      history.replaceState(null, "", lifecycle.readerLocaleUrl(location.href, normalized));
       applyTranslations();
       syncPublicLanguageControls();
       renderShared();

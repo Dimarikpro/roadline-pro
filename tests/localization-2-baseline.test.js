@@ -181,20 +181,20 @@ test("long text is normalized at the current storage boundaries", ()=>{
   assert.deepEqual(actual, snapshots.longTextLimits);
 });
 
-test("public availability month and its known v3 round-trip deviation stay documented by snapshot", ()=>{
+test("public availability month survives current and frozen v3 share links", ()=>{
   const publicProfile = model.buildPublicProfile(clone(profiles.publicAvailabilityMonth), {today:"2026-11-29"});
   assert.deepEqual(publicProfile.preferences.availability, snapshots.publicAvailabilityMonth.beforeShareRoundTrip);
   const reopened = model.decodeSharedProfile(model.encodePublicProfile(publicProfile));
   assert.deepEqual(
     reopened.publicProfile.preferences.availability,
-    snapshots.publicAvailabilityMonth.afterShareRoundTripKnownDeviation
+    snapshots.publicAvailabilityMonth.afterShareRoundTrip
   );
 
   const v3Fixture = publicLinks.links.find(item=>item.name === "v3-without-lang");
   const v3Payload = new URL(v3Fixture.url).searchParams.get("profile");
   assert.deepEqual(
     model.decodeSharedProfile(v3Payload).publicProfile.preferences.availability,
-    snapshots.publicAvailabilityMonth.afterShareRoundTripKnownDeviation
+    snapshots.publicAvailabilityMonth.afterShareRoundTrip
   );
 });
 

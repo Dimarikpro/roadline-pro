@@ -34,7 +34,7 @@ All fixtures under `tests/fixtures/localization-2/` are synthetic. Contacts use 
 | Valid addressed CV | Full professional profile and syntactically valid synthetic contact pass short and detailed validation. |
 | Incomplete addressed CV | Valid name/contact do not hide missing professional fields. |
 | Long text | Current sanitizer limits are snapshotted for public/private names, locality, history and recipient. |
-| Availability month | Exact date becomes a public month before sharing; the current v3 round-trip loss is frozen as a known deviation. |
+| Availability month | Exact date becomes a public month before sharing. Task 07 now preserves that month through the v3 round trip without exposing the day. |
 | PR #8 operations | Short/detailed projections are snapshotted and operations remain absent from the public DTO. |
 
 `compatibility.snapshots.json` intentionally stores compact semantic snapshots rather than serialized whole profiles, so timestamps and unrelated optional defaults do not make the baseline brittle.
@@ -54,10 +54,10 @@ The following checks were performed from this baseline branch on Windows with No
 
 The browser screenshots and PDFs used for inspection were generated under `tmp/pdfs/localization-2/`. They are not tracked because this PR keeps only reproducible fixtures, tests and the written baseline; Issue #7 already supplies repository examples of the current UI and PDF.
 
-## Known deviations retained without fixes
+## Baseline deviation status
 
 1. A stored `roadline_lang=de` is passed directly to the landing page UI even though landing content has only RU, UK, EN and PL. The CV page separately rejects `de` as a UI locale and falls back to a supported detected locale. The German professional-language value is unrelated to UI locale support.
-2. `buildPublicProfile` correctly reduces `2027-01-15` to `{type:"date", period:"2027-01"}`, but the current v3 encode/decode sanitization returns `{type:"date", period:""}`. The public availability month therefore does not survive a share-link round trip.
+2. The captured A07 deviation was resolved by Issue #21: `{type:"date", period:"2027-01"}` now survives v3 encode/decode, while the exact source day remains private.
 3. Addressed-CV copy and print use one generic error message for every validation failure. A partially filled profile with a valid name and contact is still told to complete its name/contact.
 4. The inspected detailed A4 fixture starts its facts on page 2 after an almost-empty header page.
 
