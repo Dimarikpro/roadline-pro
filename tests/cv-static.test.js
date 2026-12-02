@@ -138,13 +138,19 @@ test("rendering code avoids executable HTML sinks", ()=>{
 
 test("print stylesheet hides export controls and the public profile", ()=>{
   const printBlock = css.slice(css.indexOf("@media print"));
+  assert.match(css, /@page\s*\{\s*size:A4;\s*margin:14mm 14mm 16mm;\s*\}/);
   for(const selector of ["#publicPanel", "#outputs .section-heading", "#outputs .output-tabs", "#cvPanel .cv-controls", "#cvPanel .export-summary", "#cvPanel .cv-actions"]){
     assert.ok(printBlock.includes(selector), `print CSS hides ${selector}`);
   }
   assert.match(printBlock, /#cvDocument\s*\{[^}]*display:block\s*!important/s);
-  assert.match(printBlock, /#cvDocument\.short \.document-sections/);
+  assert.match(printBlock, /#cvDocument\.short \.document-sections\s*\{[^}]*display:grid[^}]*grid-template-columns:1fr 1fr/s);
   assert.match(printBlock, /#cvDocument\.detailed \.document-sections\s*\{[^}]*display:block/s);
-  assert.match(printBlock, /#cvDocument\.detailed \.document-section:not\(\.full\)/);
+  assert.match(printBlock, /#cvDocument\.detailed \.document-section,[\s\S]*break-inside:auto/);
+  assert.match(printBlock, /#cvDocument\.detailed \.document-section h4\s*\{[^}]*break-after:avoid-page/s);
+  assert.match(printBlock, /#cvDocument\.detailed \.fact-row\s*\{[^}]*break-inside:avoid-page/s);
+  assert.match(printBlock, /#cvDocument \.fact-row\s*\{[^}]*grid-template-columns:minmax\(35mm,\.38fr\) minmax\(0,1fr\)/s);
+  assert.match(printBlock, /overflow-wrap:anywhere/);
+  assert.doesNotMatch(printBlock, /#cvDocument\.detailed[^\n{]*\{[^}]*display:inline-block/s);
 });
 
 test("step navigation permits optional fields while exports keep separate validation gates", ()=>{

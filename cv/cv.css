@@ -342,23 +342,37 @@ select:focus,input:focus,textarea:focus{ border-color:var(--brand); box-shadow:0
   #cvPanel .cv-controls,#cvPanel .export-summary,#cvPanel .cv-actions{ display:none !important; }
   #editorView,#outputs,#cvPanel{ display:block !important; margin:0 !important; padding:0 !important; background:#fff !important; }
   #cvDocument{ display:block !important; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; }
-  .document-heading{ padding-bottom:8mm; }
+  #cvDocument .document-heading{ align-items:flex-start; flex-direction:row; padding-bottom:8mm; break-after:avoid-page; }
+  #cvDocument .document-heading > div{ min-width:0; }
+  #cvDocument .document-heading h3,#cvRecipientLine,.cv-date,
+  #cvDocument .document-section h4,#cvDocument .fact-row .key,#cvDocument .fact-row .value,
+  #cvDocument .history-entry strong,#cvDocument .history-entry span,#cvDocument .history-entry p{
+    min-width:0; overflow-wrap:anywhere; word-break:normal;
+  }
   .document-heading h3{ font-size:22pt; }
   .document-sections{ grid-template-columns:1fr 1fr; gap:7mm 9mm; margin-top:8mm; }
   #cvDocument.short .document-heading{ padding-bottom:5mm; }
-  #cvDocument.short .document-sections{ gap:4mm 7mm; margin-top:5mm; }
+  #cvDocument.short .document-sections{ display:grid; grid-template-columns:1fr 1fr; gap:4mm 7mm; margin-top:5mm; }
   #cvDocument.short .document-section h4{ margin-bottom:2mm; }
   #cvDocument.short .fact-row{ font-size:9pt; line-height:1.3; }
+  #cvDocument.short .document-section{ break-inside:avoid-page; }
   #cvDocument.detailed .document-heading{ padding-bottom:5mm; }
   #cvDocument.detailed .document-heading h3{ font-size:20pt; }
   #cvDocument.detailed .document-sections{ display:block; margin-top:5mm; }
   #cvDocument.detailed .document-section h4{ margin-bottom:2mm; }
-  #cvDocument.detailed .document-section:not(.full){ display:inline-block; width:46.5%; margin:0 6% 4mm 0; vertical-align:top; }
-  #cvDocument.detailed .document-section:not(.full):nth-child(even){ margin-right:0; }
-  #cvDocument.detailed .document-section.full{ display:block; width:auto; margin-top:3mm; }
-  .document-section{ break-inside:avoid-page; }
+  #cvDocument.detailed .document-section,
+  #cvDocument.detailed .document-section:not(.full),
+  #cvDocument.detailed .document-section.full{
+    display:block; width:auto; margin:0 0 5mm; break-inside:auto;
+  }
+  #cvDocument.detailed .document-section:last-child{ margin-bottom:0; }
+  #cvDocument.detailed .document-section h4{ break-after:avoid-page; }
+  #cvDocument.detailed .fact-row{ break-inside:avoid-page; }
+  #cvDocument.detailed .history-entry{ break-inside:avoid-page; }
+  #cvDocument.detailed .history-entry strong,#cvDocument.detailed .history-entry span{ break-after:avoid-page; }
+  #cvDocument.detailed .history-entry p{ orphans:3; widows:3; }
   .document-section.full{ grid-column:1 / -1; }
-  .fact-row{ font-size:9.5pt; }
+  #cvDocument .fact-row{ grid-template-columns:minmax(35mm,.38fr) minmax(0,1fr); gap:5mm; font-size:9.5pt; }
   #cvDocument.detailed .fact-row{ font-size:8.8pt; line-height:1.3; }
   a{ text-decoration:none; }
 }

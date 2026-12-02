@@ -110,6 +110,37 @@ test("valid fixture projects both CV modes with their original disclosure settin
   }
 });
 
+test("addressed projection preserves long European, Cyrillic and decomposed Unicode text exactly", ()=>{
+  const profile = clone(profiles.validAddressedCv);
+  const decomposed = "Cafe\u0301, A\u030Angstro\u0308m";
+  const longContact = "unicode.print.fixture.with.a.deliberately.long.local.part.for.wrapping@example.invalid";
+  profile.privateIdentity.cvName = "Łódź, Żaneta";
+  profile.privateIdentity.contact.value = longContact;
+  profile.privateIdentity.contact.bestTime = decomposed;
+  profile.preferences.baseCity = "Київ, ї, є, ґ";
+  profile.experience.employmentHistory[0].role = "Straße, Übergröße";
+  profile.experience.employmentHistory[0].employer = "Étoile, œ";
+  profile.experience.employmentHistory[0].summary = `Mixed original text: ${decomposed}.`;
+  profile.cvVariants.detailed.locale = "en";
+  profile.cvVariants.detailed.recipient = "Łódź, Żaneta · Київ, ї, є, ґ · Straße, Übergröße · Étoile, œ";
+  profile.cvVariants.detailed.sections = ["qualifications", "experience", "languages", "preferences", "history", "contact"];
+
+  const sanitized = model.sanitizeProfile(profile);
+  const persistedBefore = JSON.stringify(sanitized);
+  const projection = projector.addressedProjection(sanitized,{
+    mode:"detailed",
+    generatedDate:"2026-12-02",
+    today:"2026-12-02"
+  });
+  const copied = output.projectionText(projection);
+  for(const phrase of ["Łódź, Żaneta", "Київ, ї, є, ґ", "Straße, Übergröße", "Étoile, œ", decomposed, longContact]){
+    assert.ok(copied.includes(phrase), `projection preserves ${phrase}`);
+  }
+  assert.ok(copied.includes(decomposed));
+  assert.notEqual(decomposed, decomposed.normalize("NFC"), "fixture really uses decomposed accents");
+  assert.equal(JSON.stringify(sanitized), persistedBefore, "projection does not normalize or mutate stored text");
+});
+
 test("export feedback derives exact reasons in UI locale, independently of CV locale", ()=>{
   const profile = model.sanitizeProfile(clone(profiles.incompleteAddressedCvWithValidContact));
   const validation = model.validateAddressedCV(profile,{mode:"short"});

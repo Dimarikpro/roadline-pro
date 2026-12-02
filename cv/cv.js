@@ -708,6 +708,22 @@
     catch(error){ toast(t("copyFailed")); return false; }
   }
 
+  function waitForRender(){
+    return new Promise(resolve=>{
+      if(typeof window.requestAnimationFrame !== "function"){ resolve(); return; }
+      window.requestAnimationFrame(()=>window.requestAnimationFrame(resolve));
+    });
+  }
+
+  async function preparePrintDocument(){
+    renderCV();
+    if(document.fonts && document.fonts.ready){
+      try{ await document.fonts.ready; }
+      catch(error){ /* System fonts remain available when the FontFaceSet rejects. */ }
+    }
+    await waitForRender();
+  }
+
   function ensureDraft(){
     const validation = model.validateDraft(state.profile);
     if(validation.valid) return true;
@@ -806,10 +822,12 @@
     if(!validation.valid){rejectInvalidExport(validation);return;}
     copyText(output.projectionText(state.cvProjection));
   });
-  document.getElementById("printCvBtn").addEventListener("click",()=>{
+  document.getElementById("printCvBtn").addEventListener("click",async()=>{
     const validation = model.validateAddressedCV(state.profile,{mode:selectedCvMode()});
     if(!validation.valid){rejectInvalidExport(validation);return;}
-    toast(t("printHint")); setTimeout(()=>window.print(),250);
+    toast(t("printHint"));
+    await preparePrintDocument();
+    window.print();
   });
   document.getElementById("deleteDraftBtn").addEventListener("click",()=>{
     if(!window.confirm(t("deleteConfirm"))) return;
