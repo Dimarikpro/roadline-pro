@@ -243,8 +243,8 @@
       input.value = item.value;
       input.checked = config.values.includes(item.value);
       input.addEventListener("change", ()=>{
-        let next = config.values.filter(value=>value !== item.value);
-        if(input.checked) next.push(item.value);
+        const next = [...grid.querySelectorAll('input[type="checkbox"]:checked')]
+          .map(current=>current.value);
         config.onChange(next, item.value, input.checked);
       });
       label.append(input, node("span", "", item.label));
