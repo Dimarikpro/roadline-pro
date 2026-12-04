@@ -369,7 +369,7 @@ test("legacy single CV settings migrate to detailed mode without losing disclosu
   assert.deepEqual(migrated.cvVariants.detailed,{
     locale:"pl",recipient:"Legacy company",sections:["qualifications","history","contact"]
   });
-  assert.deepEqual(migrated.cvVariants.short.sections,model.CV_DEFAULT_SECTIONS.short);
+  assert.deepEqual(migrated.cvVariants.short.sections,["qualifications","experience","languages","contact"]);
 });
 
 test("minimal professional card needs only a C+E answer while targeted CV keeps full requirements", ()=>{

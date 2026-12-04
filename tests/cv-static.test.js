@@ -144,6 +144,7 @@ test("print stylesheet hides export controls and the public profile", ()=>{
   }
   assert.match(printBlock, /#cvDocument\s*\{[^}]*display:block\s*!important/s);
   assert.match(printBlock, /#cvDocument\.short \.document-sections\s*\{[^}]*display:grid[^}]*grid-template-columns:1fr 1fr/s);
+  assert.match(printBlock, /#cvDocument\.short \.recruiter-snapshot\s*\{[^}]*display:grid[^}]*grid-column:1 \/ -1[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/s);
   assert.match(printBlock, /#cvDocument\.detailed \.document-sections\s*\{[^}]*display:block/s);
   assert.match(printBlock, /#cvDocument\.detailed \.document-section,[\s\S]*break-inside:auto/);
   assert.match(printBlock, /#cvDocument\.detailed \.document-section h4\s*\{[^}]*break-after:avoid-page/s);

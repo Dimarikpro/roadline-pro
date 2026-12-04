@@ -210,6 +210,7 @@
         ? [
             field("base", t(locale, "base"), base),
             field("routes", t(locale, "routeType"), routeValue(profile.preferences, locale)),
+            field("rotation", t(locale, "rotation"), profile.preferences.rotation ? label(locale, "rotation", profile.preferences.rotation) : ""),
             field("availability", t(locale, "availabilityRow"), availabilityParts.join(" · "))
           ]
         : [
@@ -245,7 +246,7 @@
         section("languages", t(locale, "languages"), [
           field("working-languages", t(locale, "workingLanguageRow"), list(profile.workingLanguages.map(item=>`${label(locale, "language", item.code)} — ${label(locale, "languageLevel", item.level)}`), locale))
         ]),
-        section("preferences", t(locale, "preferences"), preferenceFields),
+        section("preferences", t(locale, "preferences"), preferenceFields, [], mode === "short" ? "recruiter-snapshot full" : ""),
         section("history", t(locale, "history"), [], history, "full"),
         section("contact", t(locale, "contact"), [
           field("contact", t(locale, "contact"), profile.privateIdentity.contact.type && profile.privateIdentity.contact.value
