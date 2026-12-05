@@ -110,6 +110,56 @@ test("valid fixture projects both CV modes with their original disclosure settin
   }
 });
 
+test("new short CV defaults to a compact recruiter snapshot while saved disclosure choices remain authoritative", ()=>{
+  const newProfile = model.createEmptyProfile("en");
+  assert.deepEqual(model.CV_DEFAULT_SECTIONS.short,["qualifications","experience","languages","preferences","contact"]);
+  assert.ok(newProfile.cvVariants.short.sections.includes("preferences"));
+
+  const profile = model.sanitizeProfile(clone(profiles.validAddressedCv));
+  const detailedBefore = output.projectionSemantics(projector.addressedProjection(profile,{
+    mode:"detailed",locale:"en",generatedDate:"2026-12-01",today:"2026-12-01"
+  }));
+  profile.cvVariants.short.locale = "en";
+  profile.cvVariants.short.sections = [...model.CV_DEFAULT_SECTIONS.short];
+  const short = projector.addressedProjection(profile,{
+    mode:"short",generatedDate:"2026-12-01",today:"2026-12-01"
+  });
+  const snapshot = short.sections.find(section=>section.id === "preferences");
+  assert.equal(snapshot.className,"recruiter-snapshot full");
+  assert.deepEqual(snapshot.fields.map(field=>field.id),["base","routes","rotation","availability"]);
+  assert.match(snapshot.fields.find(field=>field.id === "base").value,/Poland.*Sample Region/);
+  assert.match(snapshot.fields.find(field=>field.id === "routes").value,/International.*Benelux.*Europe.*Germany.*Netherlands/);
+  assert.equal(snapshot.fields.find(field=>field.id === "rotation").value,"3/1");
+  assert.match(snapshot.fields.find(field=>field.id === "availability").value,/15 Jan 2027/);
+
+  const explicitExclusion = clone(profile);
+  explicitExclusion.cvVariants.short.sections = explicitExclusion.cvVariants.short.sections.filter(id=>id !== "preferences");
+  const sanitizedExclusion = model.sanitizeProfile(explicitExclusion);
+  assert.equal(sanitizedExclusion.cvVariants.short.sections.includes("preferences"),false);
+  assert.equal(projector.addressedProjection(sanitizedExclusion,{mode:"short",locale:"en"})
+    .sections.some(section=>section.id === "preferences"),false);
+
+  const detailedAfter = output.projectionSemantics(projector.addressedProjection(profile,{
+    mode:"detailed",locale:"en",generatedDate:"2026-12-01",today:"2026-12-01"
+  }));
+  assert.deepEqual(detailedAfter,detailedBefore,"detailed CV projection stays unchanged");
+});
+
+test("short recruiter snapshot omits missing facts without inferring work rights", ()=>{
+  const profile = model.sanitizeProfile(clone(profiles.validAddressedCv));
+  profile.cvVariants.short.sections = ["preferences"];
+  profile.preferences.baseCity = "";
+  profile.preferences.routeCountries = [];
+  profile.preferences.routeRegions = [];
+  profile.preferences.rotation = "";
+  profile.preferences.availability = {type:"",date:""};
+  const projection = projector.addressedProjection(profile,{mode:"short",locale:"en"});
+  const snapshot = projection.sections.find(section=>section.id === "preferences");
+  assert.deepEqual(snapshot.fields.map(field=>field.id),["base","routes"]);
+  const serialized = JSON.stringify(projection);
+  assert.doesNotMatch(serialized,/work auth|work permit|right to work|citizenship/i);
+});
+
 test("addressed projection preserves long European, Cyrillic and decomposed Unicode text exactly", ()=>{
   const profile = clone(profiles.validAddressedCv);
   const decomposed = "Cafe\u0301, A\u030Angstro\u0308m";

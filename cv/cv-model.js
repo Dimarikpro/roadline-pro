@@ -39,9 +39,10 @@
   const CV_MODES = new Set(["short", "detailed"]);
   const CV_SECTIONS = new Set(["qualifications", "experience", "languages", "preferences", "history", "contact"]);
   const CV_DEFAULT_SECTIONS = {
-    short:["qualifications", "experience", "languages", "contact"],
+    short:["qualifications", "experience", "languages", "preferences", "contact"],
     detailed:["qualifications", "experience", "languages", "preferences", "history", "contact"]
   };
+  const LEGACY_SHORT_SECTIONS = ["qualifications", "experience", "languages", "contact"];
   const CONTACT_TYPES = new Set(["", "phone", "email", "messenger"]);
 
   function localDateString(date){
@@ -332,9 +333,11 @@
     }else if(value.cvVariant && typeof value.cvVariant === "object"){
       const legacySettings = sanitizeCVSettings(value.cvVariant, "detailed");
       if(!legacySettings.sections.includes("contact")) legacySettings.sections.push("contact");
+      const legacyShortSettings = createCVSettings(legacySettings.locale, "short");
+      legacyShortSettings.sections = [...LEGACY_SHORT_SECTIONS];
       profile.cvVariants = {
         active:"detailed",
-        short:createCVSettings(legacySettings.locale, "short"),
+        short:legacyShortSettings,
         detailed:legacySettings
       };
     }
