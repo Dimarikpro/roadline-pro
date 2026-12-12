@@ -112,11 +112,19 @@
       },
       {
         "code": "bdf",
-        "id": "equipment.bdf"
+        "id": "equipment.bdf",
+        "searchAliases": [
+          "swap body",
+          "Wechselbrücke"
+        ]
       },
       {
         "code": "hook_lift",
-        "id": "equipment.hook_lift"
+        "id": "equipment.hook_lift",
+        "searchAliases": [
+          "hooklift",
+          "Abrollkipper"
+        ]
       },
       {
         "code": "tanker",
@@ -529,6 +537,121 @@
       {
         "code": "routes",
         "id": "training.routes"
+      }
+    ],
+    "licenceCategory": [
+      {
+        "code": "B",
+        "id": "licenceCategory.B"
+      },
+      {
+        "code": "BE",
+        "id": "licenceCategory.BE"
+      },
+      {
+        "code": "C",
+        "id": "licenceCategory.C"
+      },
+      {
+        "code": "CE",
+        "id": "licenceCategory.CE"
+      }
+    ],
+    "licenceEndorsement": [
+      {
+        "code": "b_code_96",
+        "id": "licenceEndorsement.b_code_96"
+      }
+    ],
+    "workInterest": [
+      {
+        "code": "b_van",
+        "id": "workInterest.b_van"
+      },
+      {
+        "code": "be_towing",
+        "id": "workInterest.be_towing"
+      },
+      {
+        "code": "c_rigid",
+        "id": "workInterest.c_rigid"
+      },
+      {
+        "code": "ce_combination",
+        "id": "workInterest.ce_combination"
+      }
+    ],
+    "vehicle": [
+      {
+        "code": "van",
+        "id": "vehicle.van"
+      },
+      {
+        "code": "light_vehicle_with_trailer",
+        "id": "vehicle.light_vehicle_with_trailer"
+      },
+      {
+        "code": "rigid_truck",
+        "id": "vehicle.rigid_truck"
+      },
+      {
+        "code": "tractor_semitrailer",
+        "id": "vehicle.tractor_semitrailer"
+      },
+      {
+        "code": "truck_drawbar_trailer",
+        "id": "vehicle.truck_drawbar_trailer"
+      }
+    ],
+    "trailerBody": [
+      {
+        "code": "light_goods_trailer",
+        "id": "trailerBody.light_goods_trailer"
+      },
+      {
+        "code": "box_body",
+        "id": "trailerBody.box_body"
+      },
+      {
+        "code": "flatbed",
+        "id": "trailerBody.flatbed"
+      },
+      {
+        "code": "tipper",
+        "id": "trailerBody.tipper"
+      }
+    ],
+    "handlingEquipment": [
+      {
+        "code": "loader_crane",
+        "id": "handlingEquipment.loader_crane",
+        "searchAliases": [
+          "HDS",
+          "HIAB"
+        ]
+      },
+      {
+        "code": "container_sidelifter",
+        "id": "handlingEquipment.container_sidelifter",
+        "searchAliases": [
+          "sidelifter",
+          "sideloader"
+        ]
+      },
+      {
+        "code": "tail_lift",
+        "id": "handlingEquipment.tail_lift"
+      },
+      {
+        "code": "truck_mounted_forklift",
+        "id": "handlingEquipment.truck_mounted_forklift",
+        "searchAliases": [
+          "MOFFETT"
+        ],
+        "canonicalFact": {
+          "group": "operation",
+          "code": "truck_mounted_forklift"
+        }
       }
     ]
   }

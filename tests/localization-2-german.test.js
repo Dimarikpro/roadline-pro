@@ -46,7 +46,7 @@ test("Phase A registers a complete German addressed-CV draft but exposes no Germ
   assert.deepEqual(sortedKeys(common), [...contract.namespaces.common.requiredKeys].sort());
   assert.deepEqual(sortedKeys(cv), [...contract.namespaces.cv.requiredKeys].sort());
   assert.deepEqual(sortedKeys(terms), [...contract.namespaces.terms.requiredKeys].sort());
-  assert.equal(sortedKeys(terms).length, 121);
+  assert.equal(sortedKeys(terms).length, 143);
 
   const semanticIds = Object.values(concepts.groups).flat().map(entry=>entry.id).sort();
   assert.deepEqual(sortedKeys(terms), semanticIds);

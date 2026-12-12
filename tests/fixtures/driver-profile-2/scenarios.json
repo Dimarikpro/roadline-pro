@@ -1,0 +1,52 @@
+{
+  "fixtureSet": "driver-profile-2-stage-1",
+  "note": "Synthetic domain examples for later schema and UI work; these are not persisted v2 profiles or public DTOs.",
+  "scenarios": {
+    "B": {
+      "licencesHeld": ["B"],
+      "workInterests": ["b_van"],
+      "professionalExperience": {"B": "lt_6m"},
+      "vehicleExperience": ["van"],
+      "variant": {
+        "description": "International delivery in a 3.2 t light commercial vehicle",
+        "licencesHeld": ["B"],
+        "workInterests": ["b_van"],
+        "vehicleMassKg": 3200,
+        "routeType": "international"
+      }
+    },
+    "BE": {
+      "licencesHeld": ["B", "BE"],
+      "workInterests": ["be_towing"],
+      "professionalExperience": {"BE": "none"},
+      "personalPractice": {"vehicle": "light_vehicle_with_trailer", "trailer": "light_goods_trailer"},
+      "code96Variant": {
+        "licencesHeld": ["B"],
+        "licenceEndorsements": ["b_code_96"],
+        "workInterests": ["be_towing"],
+        "professionalExperience": {"B": "none"}
+      }
+    },
+    "C": {
+      "licencesHeld": ["C"],
+      "workInterests": ["c_rigid"],
+      "professionalExperience": {"C": "1_2y"},
+      "vehicleExperience": ["rigid_truck"],
+      "handlingExperience": [{"code": "loader_crane", "practice": "independent", "authorisation": "held"}]
+    },
+    "CE": {
+      "licencesHeld": ["CE"],
+      "workInterests": ["ce_combination"],
+      "professionalExperience": {"CE": "2_5y"},
+      "routeType": "international",
+      "vehicleExperience": ["tractor_semitrailer", "truck_drawbar_trailer"],
+      "equipmentExperience": ["bdf", "hook_lift"],
+      "operations": [{"code": "truck_mounted_forklift", "practice": "independent", "authorisation": "held"}],
+      "qualifications": {
+        "cpc": {"type": "eu_code_95", "status": "valid"},
+        "adr": {"type": "base", "status": "valid"},
+        "tachographCard": {"status": "valid"}
+      }
+    }
+  }
+}
