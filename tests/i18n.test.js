@@ -355,8 +355,8 @@ test("repository validator requires every approved Task 04 catalog without a mis
     registeredCatalogs:24,
     validatedCatalogs:24,
     transitionalMissingCatalogs:0,
-    conceptGroups:23,
-    concepts:121
+    conceptGroups:29,
+    concepts:143
   });
   assert.equal(contract.catalogPolicy.required, true);
   assert.deepEqual(contract.catalogPolicy.requiredNamespaces, ["common", "landing", "companies", "cv", "public", "terms"]);
