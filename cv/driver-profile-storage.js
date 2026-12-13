@@ -91,7 +91,20 @@
       return {raw, primary, backup, token:primary.token + "." + backup.token};
     }
     async function replace(state, next, guard = () => {}){
+      // The pilot compares its post-write read with the exact committed pair.
+      // Prepare the optional receipt before the transaction can change either slot.
+      let receipt = {};
+      if(options.returnToken){
+        const tokens = await Promise.all(next.map(raw => {
+          if(raw === null) return "-";
+          if(raw === state.raw[0]) return state.primary.token;
+          if(raw === state.raw[1]) return state.backup.token;
+          return digest(raw);
+        }));
+        receipt = {token:tokens.join(".")};
+      }
       if(!await database.replace(state.raw, next, guard)) fail("conflict");
+      return receipt;
     }
     function writable(state){
       for(const slot of [state.primary, state.backup]){
@@ -177,8 +190,8 @@
       const raw = JSON.stringify({storageVersion:1, commitId, profile, checksum});
       if(raw.length > maxUnits) fail("too-large");
       const backup = restore ? state.raw[1] : state.raw[0] ?? raw;
-      await replace(state, [raw, backup], guard);
-      return {revision:profile.revision};
+      const receipt = await replace(state, [raw, backup], guard);
+      return {revision:profile.revision, ...receipt};
     }
 
     function migrate(version, fingerprint, token, locale){
@@ -213,14 +226,14 @@
       return change(token, async state => {
         if(state.primary.state !== "ready") fail("primary-unavailable");
         if(state.backup.state === "ready") fail("backup-already-ready");
-        await replace(state, [state.raw[0], state.raw[0]]);
-        return {revision:state.primary.revision};
+        const receipt = await replace(state, [state.raw[0], state.raw[0]]);
+        return {revision:state.primary.revision, ...receipt};
       });
     }
 
     async function erase(state, guard = () => {}){
-      await replace(state, [null, null], guard);
-      return {state:"empty"};
+      const receipt = await replace(state, [null, null], guard);
+      return {state:"empty", ...receipt};
     }
     function rollback(token){
       return change(token, async state => {

@@ -219,7 +219,10 @@ function validateAddressedExport(profile, mode = profile?.cvVariants?.active){
   errors.push(...draft.errors.filter(path => path.startsWith("licences.") || path.startsWith("cvVariants." + mode + ".")));
   if(!settings) errors.push("cvVariants.sections");
   const {answer, entries} = profile.licences || {};
-  if(!(answer === "none" || answer === "deferred" || (answer === "declared" && entries?.length))) errors.push("licences.answer");
+  if(answer !== "declared" || !Array.isArray(entries) || !entries.some(entry =>
+    codes.licenceCategory.includes(entry?.category) && ["valid", "expired"].includes(entry.status))){
+    errors.push("licences.answer");
+  }
   const {cvName, contact} = profile.privateIdentity || {};
   if(typeof cvName !== "string" || cvName.trim().length < 2) errors.push("privateIdentity.cvName");
   if(Array.isArray(settings?.sections) && settings.sections.includes("contact")){
