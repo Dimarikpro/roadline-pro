@@ -220,10 +220,14 @@ test("future validation distinguishes a draft, each addressed CV and legacy publ
   p.cvVariants.short.sections = [];
   for(const answer of ["none", "deferred"]){
     p.licences.answer = answer;
-    assert.equal(validateAddressedExport(p, "short").valid, true);
-    assert.deepEqual(validateAddressedExport(p, "detailed").errors, ["privateIdentity.contact"]);
+    assert.equal(validateDraft(p).valid, true);
+    assert.deepEqual(validateAddressedExport(p, "short").errors, ["licences.answer"]);
+    assert.deepEqual(validateAddressedExport(p, "detailed").errors, ["licences.answer", "privateIdentity.contact"]);
   }
   p.privateIdentity.contact = {type:"email", value:"driver@example.invalid"};
+  p.licences = {answer:"declared", entries:[{category:"CE", status:"unknown", provenance:"v2"}]};
+  assert.equal(validateAddressedExport(p, "detailed").valid, false);
+  p.licences.entries[0].status = "valid";
   assert.equal(validateAddressedExport(p, "detailed").valid, true);
   assert.equal(legacyCEInput(p), null);
   assert.equal(validateLegacyPublic(migrateV2(fixtures.v2SingleLegacyCvVariant)).valid, true);

@@ -47,6 +47,20 @@ function setup(){
   return {data, storage, database, api:adapter(), adapter, locks};
 }
 const failed = (result, code) => assert.deepEqual(result, {ok:false, code});
+test("pilot write receipt identifies the exact committed pair even after revision reuse", async () => {
+  const {database, storage, locks} = setup();
+  const api = createStorage({database, storage, locks, returnToken:true});
+  const empty = await api.read();
+  const first = await api.writeDraft(createProfile(), empty.token);
+  assert.equal(first.token, (await api.read()).token);
+  const erased = await api.deleteProfile(first.token);
+  assert.equal(erased.token, (await api.read()).token);
+  const recreated = await api.writeDraft(createProfile(), erased.token);
+  assert.equal(recreated.revision, first.revision);
+  assert.equal(recreated.token, (await api.read()).token);
+  assert.notEqual(recreated.token, first.token);
+  failed(await api.restore(first.token), "conflict");
+});
 async function saveNew(api){
   const first = await api.read();
   assert.equal(first.state, "empty");
