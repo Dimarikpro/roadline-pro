@@ -32,7 +32,16 @@ export const messages = {
   automatic: ["Choose automatically","Dobierz automatycznie","Подобрать автоматически","Добрати автоматично"],
   custom: ["Choose myself (may be empty)","Wybiorę samodzielnie (można pominąć wszystko)","Выбрать вручную (можно ничего не выбрать)","Обрати вручну (можна нічого не обирати)"],
   reach: ["Without contact details in this CV, a recruiter may be unable to reach you.","Bez kontaktu w tym CV rekruter może nie mieć jak się z Tobą skontaktować.","Без контакта в этом резюме рекрутер может не суметь связаться с вами.","Без контакту в цьому резюме рекрутер може не мати змоги зв’язатися з вами."],
-  exportNote: ["CV export is unavailable in this pilot. Future export requires an explicitly declared driving licence category. Incomplete drafts can be saved.","Eksport CV jest niedostępny w pilotażu. Przyszły eksport wymaga podania co najmniej jednej posiadanej kategorii prawa jazdy. Można zapisać niepełny szkic.","Экспорт резюме в пилоте недоступен. Для будущего экспорта потребуется явно указать хотя бы одну имеющуюся категорию прав. Неполный черновик можно сохранить.","Експорт резюме в пілоті недоступний. Для майбутнього експорту потрібно явно вказати хоча б одну наявну категорію посвідчення. Неповну чернетку можна зберегти."],
+  previewCv: ["Private preview","Podgląd prywatny","Приватный предпросмотр","Приватний перегляд"],
+  incompleteCv: ["Incomplete draft","Niekompletny szkic","Неполный черновик","Неповна чернетка"],
+  driverDeclaration: ["Information declared by the driver","Dane zadeklarowane przez kierowcę","Сведения со слов водителя","Відомості зі слів водія"],
+  issuedDate: ["Issued","Wydano","Выдано","Видано"],
+  willingToTrain: ["Willing to train in","Gotowość do szkolenia","Готовность к обучению","Готовність до навчання"],
+  exportPdf: ["Print / save PDF","Drukuj / zapisz PDF","Печать / сохранить PDF","Друк / зберегти PDF"],
+  printGuide: ["Choose Save as PDF, A4 and disable browser headers and footers.","Wybierz zapis do PDF, format A4 i wyłącz nagłówki i stopki przeglądarki.","Выберите сохранение в PDF и формат A4, отключите колонтитулы браузера.","Виберіть збереження у PDF та формат A4, вимкніть колонтитули браузера."],
+  fixLicence: ["Declare a licence category and its valid or expired status on step 1.","W kroku 1 podaj kategorię prawa jazdy i jej status (ważne lub wygasłe).","На шаге 1 укажите категорию прав и статус «действительны» или «истекли».","На кроці 1 вкажіть категорію посвідчення і статус «чинне» або «строк минув»."],
+  fixName: ["Enter a CV name of at least two characters on step 1.","W kroku 1 wpisz imię do CV (co najmniej dwa znaki).","На шаге 1 введите имя для CV (минимум два символа).","На кроці 1 введіть ім’я для CV (щонайменше два символи)."],
+  fixContact: ["Choose a contact type and enter a valid contact, or exclude contact from this CV.","Wybierz typ kontaktu i podaj prawidłowe dane lub wyłącz kontakt w tym CV.","Выберите тип контакта и укажите корректное значение или исключите контакт из этого CV.","Виберіть тип контакту й укажіть коректне значення або виключіть контакт із цього CV."],
   save: ["Save draft","Zapisz szkic","Сохранить черновик","Зберегти чернетку"],
   unsaved: ["Unsaved changes","Niezapisane zmiany","Есть несохранённые изменения","Є незбережені зміни"],
   sources: ["Choose a starting profile","Wybierz profil początkowy","Выберите исходный профиль","Оберіть початковий профіль"],
@@ -72,6 +81,6 @@ export const messages = {
   alias: ["Professional alias","Pseudonim zawodowy","Профессиональный псевдоним","Професійний псевдонім"],
   optional: ["Optional details help employers assess relevant practice. Choose what to record.","Opcjonalne informacje pomagają ocenić praktykę przydatną w pracy. Wybierz, co chcesz podać.","Дополнительные сведения помогут работодателю оценить подходящий опыт. Вы сами выбираете, что указать.","Додаткові відомості допоможуть роботодавцю оцінити відповідний досвід. Ви самі обираєте, що вказати."]
 };
-export function message(locale, key) {
-  return messages[key]?.[languages.indexOf(locale)] ?? globalThis.RoadlineCatalogBridge.message(locale, key);
+export function message(locale, key, bridge = globalThis.RoadlineCatalogBridge) {
+  return messages[key]?.[languages.indexOf(locale)] ?? bridge.message(locale, key);
 }

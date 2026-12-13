@@ -27,3 +27,17 @@ input[type=checkbox] { width: 1.2rem; height: 1.2rem; accent-color: #075d4e; fle
 #status:not(:empty), #errors:not(:empty) { padding: .65rem; margin: .6rem 0; border-left: 4px solid #247a64; background: white; }
 #errors:not(:empty) { border-color: #9c422f; }
 @media (min-width: 42rem) { .fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .2rem 1rem; } }
+
+.addressed-cv { background: white; color: #172f2b; padding: 1.4rem; overflow-wrap: anywhere; font: 1rem/1.45 "Segoe UI", Arial, sans-serif; }
+.addressed-cv .cv-kind { color: #075d4e; font-weight: 650; }
+.addressed-cv h2 { font-size: 1.7em; line-height: 1.15; margin: .15em 0; }
+.addressed-cv h3 { font-size: 1.1em; margin: 1em 0 .25em; padding-top: .45em; border-top: 1px solid #91a99e; break-after: avoid; }
+.addressed-cv p { margin: .25em 0; white-space: pre-line; orphans: 2; widows: 2; }
+#cv-print { display: none; }
+#export-errors { color: #842d20; }
+@page { size: A4; margin: 14mm 16mm; }
+@media print {
+  :root, body { background: white; }
+  body > * { display: none !important; }
+  #cv-print:not(:empty) { display: block !important; margin: 0; border: 0; padding: 0; font-size: 10.5pt; border-radius: 0; }
+}

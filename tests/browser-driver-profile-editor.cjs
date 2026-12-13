@@ -11,6 +11,7 @@ const root = path.resolve(__dirname, "..");
 const origin = "http://127.0.0.1:8431";
 const url = origin + "/cv/pilot/";
 const files = [
+  "cv/pilot/projection.mjs","cv/pilot/document.mjs",
   "cv/pilot/index.html","cv/pilot/editor.css","cv/pilot/editor.mjs","cv/pilot/form.mjs","cv/pilot/messages.mjs",
   "cv/driver-profile-browser.mjs","cv/cv-model.js","cv/driver-profile-v3.js","cv/driver-profile-storage.js",
   "cv/driver-profile-database.js","cv/driver-profile-migration-core.js","i18n/catalog-bridge.js",
@@ -23,7 +24,7 @@ async function setup(browser, width, locale = "en") {
   context.setDefaultTimeout(7500);
   context.on("page", page => {
     page.on("pageerror", () => faults.push("page error"));
-    page.on("console", msg => { if (msg.type() === "error" || /PRIVATE_SENTINEL/.test(msg.text())) faults.push("console"); });
+    page.on("console", msg => { if (msg.type() === "error" || /PRIVATE_/.test(msg.text())) faults.push("console"); });
   });
   await context.route("**/*", route => {
     const target = new URL(route.request().url());
@@ -354,7 +355,8 @@ async function changedSourcesAndMissedNotifications(browser) {
   console.log("PASS malformed and changed sources, missed notification, stale save and oversized draft");
 }
 
-(async () => {
+module.exports = {setup, open, read, faults, panel};
+if (require.main === module) (async () => {
   const browser = await chromium.launch({executablePath:process.env.BROWSER_EXE ||
     "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", headless:true});
   try {
