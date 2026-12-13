@@ -1,8 +1,12 @@
 "use strict";
 
-const legacy = require("./cv-model.js");
-const {isCalendarDate, isYearMonth} = require("../i18n/format.js");
-const {groups} = require("../i18n/terms/concepts.json");
+(function(root, factory){
+  if(typeof module === "object" && module.exports){
+    module.exports = factory(require("./cv-model.js"), require("../i18n/format.js"), require("../i18n/terms/concepts.json"));
+  }else{
+    root.RoadlineDriverProfileV3 = factory(root.RoadlineCVModel, root.RoadlineFormat, root.RoadlineCatalogData.concepts);
+  }
+})(globalThis, function(legacy, {isCalendarDate, isYearMonth}, {groups}){
 
 const codes = Object.fromEntries(Object.entries(groups).map(([group, entries]) =>
   [group, entries.map(entry => entry.code)]));
@@ -226,7 +230,8 @@ function validateAddressedExport(profile, mode = profile?.cvVariants?.active){
   return {valid:!errors.length, errors:[...new Set(errors)]};
 }
 
-module.exports = {
+return {
   createProfile, normalizeProfile, validateDraft, validateAddressedExport, issuedOnPrecision,
   effectiveStatus, historicRanges, fixedTime
 };
+});
