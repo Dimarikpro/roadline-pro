@@ -2,11 +2,13 @@
 
 (function(root, factory){
   if(typeof module === "object" && module.exports){
-    module.exports = factory(require("./cv-model.js"), require("../i18n/format.js"), require("../i18n/terms/concepts.json"));
+    module.exports = factory(require("./cv-model.js"), require("../i18n/format.js"), require("../i18n/terms/concepts.json"),
+      require("../i18n/locales.json").locales);
   }else{
-    root.RoadlineDriverProfileV3 = factory(root.RoadlineCVModel, root.RoadlineFormat, root.RoadlineCatalogData.concepts);
+    root.RoadlineDriverProfileV3 = factory(root.RoadlineCVModel, root.RoadlineFormat, root.RoadlineCatalogData.concepts,
+      root.RoadlineCatalogData.localeMeta);
   }
-})(globalThis, function(legacy, {isCalendarDate, isYearMonth}, {groups}){
+})(globalThis, function(legacy, {isCalendarDate, isYearMonth}, {groups}, locales){
 
 const codes = Object.fromEntries(Object.entries(groups).map(([group, entries]) =>
   [group, entries.map(entry => entry.code)]));
@@ -209,7 +211,7 @@ function validateDraft(profile){
   return {valid:!errors.length, errors:[...new Set(errors)]};
 }
 
-// Future addressed export minimum. Field diagnostics remain available on the draft;
+// Addressed export minimum. Field diagnostics remain available on the draft;
 // the caller must omit unfinished optional facts before building any projection.
 function validateAddressedExport(profile, mode = profile?.cvVariants?.active){
   const errors = [];
@@ -218,6 +220,7 @@ function validateAddressedExport(profile, mode = profile?.cvVariants?.active){
   const draft = validateDraft(profile);
   errors.push(...draft.errors.filter(path => path.startsWith("licences.") || path.startsWith("cvVariants." + mode + ".")));
   if(!settings) errors.push("cvVariants.sections");
+  if(settings && !(typeof settings.locale === "string" && locales[settings.locale]?.enabled?.cv)) errors.push("cvVariants." + mode + ".locale");
   const {answer, entries} = profile.licences || {};
   if(answer !== "declared" || !Array.isArray(entries) || !entries.some(entry =>
     codes.licenceCategory.includes(entry?.category) && ["valid", "expired"].includes(entry.status))){

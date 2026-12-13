@@ -1,7 +1,9 @@
-import {createProfile, createStorage, validateDraft} from "../driver-profile-browser.mjs";
+import {createProfile, createStorage, validateDraft, validateAddressedExport} from "../driver-profile-browser.mjs";
 import "../../i18n/catalog-bridge.js";
 import {message} from "./messages.mjs";
 import {element, button, renderForm} from "./form.mjs";
+import {projectAddressed} from "./projection.mjs";
+import {renderDocument, printDocument} from "./document.mjs";
 
 const bridge = globalThis.RoadlineCatalogBridge;
 const store = createStorage({returnToken:true});
@@ -23,6 +25,43 @@ let feedback = "", failure = "", invalidForm = false;
 const t = key => message(locale, key);
 const locales = bridge.availableLocales("ui");
 const localeName = code => locales.find(item => item.locale === code)?.autonym ?? t("unknown");
+const projectionTools = {bridge, format:globalThis.RoadlineFormat, model:globalThis.RoadlineDriverProfileV3};
+
+function currentCV() {
+  return projectAddressed(draft, draft.cvVariants.active, globalThis.RoadlineCVModel.localDateString(), projectionTools);
+}
+function exportError(path) {
+  if (path === "licences.answer" || path === "licences.entries") return t("fixLicence");
+  if (path === "privateIdentity.cvName") return t("fixName");
+  if (path === "privateIdentity.contact") return t("fixContact");
+  const field = path.split(".").at(-1);
+  const labels = {category:"licence", endorsements:"licence", issuedOn:"issued", dateOrder:"exactDate",
+    issuingCountry:"country", validUntil:"validUntil", locale:"cvLanguage", sections:"sections",
+    featuredAssetCodes:"featured", recipient:"recipient", status:"status"};
+  const row = path.match(/^licences\.entries\.(\d+)/);
+  return [row && t("licence") + " " + (Number(row[1]) + 1), t(labels[field] || (row ? "licence" : "privateCv"))].filter(Boolean).join(" · ");
+}
+function preview() {
+  const area = get("cv-output");
+  area.hidden = step !== 2 || !draft || choosing || invalidForm;
+  get("export-errors").textContent = "";
+  if (area.hidden) { get("cv-preview").replaceChildren(); return; }
+  const cv = currentCV();
+  get("preview-heading").textContent = t("previewCv");
+  const complete = validateAddressedExport(draft, cv.mode).valid;
+  get("preview-state").textContent = [!complete && t("incompleteCv"), dirty && t("unsaved")].filter(Boolean).join(" · ");
+  get("print-guide").textContent = t("printGuide");
+  get("export-pdf").textContent = t("exportPdf");
+  renderDocument(get("cv-preview"), cv);
+}
+get("export-pdf").onclick = () => {
+  const {valid, errors} = validateAddressedExport(draft, draft.cvVariants.active);
+  if (!valid) {
+    get("export-errors").textContent = [...new Set(errors.map(exportError))].join(" ");
+    return;
+  }
+  printDocument(currentCV());
+};
 
 // Serialize notifications, locale-dependent previews and mutations. A notification
 // can update observed, but only adopting a snapshot can advance the draft's base.
@@ -117,6 +156,7 @@ function changed() {
   dirty = true;
   feedback = "";
   notices();
+  preview();
 }
 function diagnostics() {
   if (!draft || invalidForm || choosing) return [];
@@ -305,6 +345,7 @@ function render(focusId) {
   }
   controls(editable);
   notices();
+  preview();
   for (const id of open) if (get(id)?.tagName === "DETAILS") get(id).open = true;
   if (active) get(active)?.focus({preventScroll:!focusId});
 }

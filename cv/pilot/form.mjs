@@ -283,14 +283,14 @@ export function renderForm(root, profile, step, locale, edited, redraw) {
     if (p.availability.type === "date") textField(group, "availability", p.availability, "date", "exactDate", "date");
   }
   function cv() {
+    const variants = profile.cvVariants;
+    const modes = ["short","detailed"].map(mode => [mode, t(mode + "Cv")]);
+    select(root, "cv-mode", t("cvVariant"), variants.active, modes, v => { variants.active = v; }, true);
     const group = panel("cv", "privateCv");
     const contact = profile.privateIdentity.contact;
     termField(group, "contact", contact, "type", "contact", "contactType");
     textField(group, "contact", contact, "value", "contactValue");
     textField(group, "contact", contact, "bestTime");
-    const variants = profile.cvVariants;
-    const modes = ["short","detailed"].map(mode => [mode, t(mode + "Cv")]);
-    select(group, "cv-mode", t("cvVariant"), variants.active, modes, v => { variants.active = v; }, true);
     const settings = variants[variants.active];
     select(group, "cv-locale", t("cvLanguage"), settings.locale, localeOptions, v => { settings.locale = v; });
     textField(group, "cv", settings, "recipient");
@@ -309,7 +309,6 @@ export function renderForm(root, profile, step, locale, edited, redraw) {
       }, true);
       if (!auto) checks(group, "feature", t("featured"), settings.featuredAssetCodes, assets, v => { settings.featuredAssetCodes = v; });
     }
-    element("p", group, t("exportNote"));
   }
   if (step === 0) identity();
   if (step === 1) practice();
